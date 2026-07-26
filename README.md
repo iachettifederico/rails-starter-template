@@ -1,0 +1,51 @@
+# Rails Template Generator Repository
+
+This repository is the **template generator** for creating private-team Rails applications.
+
+- It stores the reusable template entrypoint and helpers, template assets, verification scripts, and implementation plan.
+- It is not itself a generated Rails application.
+- Generated Rails apps are produced from this repository via the template tooling.
+
+Key files:
+
+- `template.rb`: cumulative template entrypoint.
+- `template/base.rb`: first reusable base template.
+- `script/generate_sandbox_app`: script to scaffold a test app with this template.
+- `script/verify_template`: smoke verification for the template.
+- `rails-template-blueprint.md`: implementation plan for milestones.
+- `prompt.org` (optional): original planning prompt and requirement notes.
+
+- RuboCop baseline included by default:
+  - `.rubocop.yml` copied into generated apps.
+  - `bin/rubocop` wrapper copied into generated apps.
+  - custom domain/rails cop files copied into generated apps.
+  - `ruby-lsp` included for LSP workflows.
+
+- RSpec baseline included by default:
+  - `.rspec` copied from a committed configuration.
+  - `spec/spec_helper.rb` and `spec/rails_helper.rb` copied from a committed configuration.
+  - executable `bin/rspec` copied as the project test entrypoint.
+
+- Generated development apps now allow local subdomain testing via `lvh.me` by default.
+
+- Generated app defaults now include `hotwire-livereload` in the development group and a layout-ready `data-turbo-track` configuration for Hotwire auto reload behavior.
+- Generated app defaults also now ensure importmap/turbo/stimulus baseline setup is created (`config/importmap.rb`, `app/javascript/application.js`, `javascript_importmap_tags`) so hot reload has a working Hotwire JS runtime.
+
+Quick start:
+
+- Install dependencies in this repository (needed because `rails` is not required globally):
+  - `bundle install`
+- Generate an app with explicit database choice:
+  - `bundle exec rails new ../my_app --database=postgresql -m "$PWD/template.rb"`
+  - `bundle exec rails new ../my_app --database=sqlite3 -m "$PWD/template.rb"`
+- Run the generator verification flow:
+  - `./script/verify_template /tmp`
+- Run sandbox generation directly (full control over `rails new` options):
+  - `./script/generate_sandbox_app /tmp my_app_sandbox --database=sqlite3`
+
+Notes:
+
+- Database is intentionally not enforced by the template; each app chooses it during generation (`--database=...`).
+- The base template focuses on reusable foundations (autoloading, spec layout, quality tooling) only.
+- Quality/dev/IDE gems are intentionally added without version pinning so each generated app can lock versions in `Gemfile.lock`.
+- Generated development apps currently run core quality checks with copied RuboCop defaults.

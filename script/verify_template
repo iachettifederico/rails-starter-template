@@ -1,0 +1,147 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+TARGET_PARENT=${1:-"/tmp"}
+APP_NAME=${2:-"rails_template_sandbox_app"}
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+APP_PATH="$TARGET_PARENT/$APP_NAME"
+
+if [[ -d "$APP_PATH" ]]; then
+  rm -rf "$APP_PATH"
+fi
+
+"$SCRIPT_DIR/generate_sandbox_app" "$TARGET_PARENT" "$APP_NAME" --database=sqlite3
+
+cd "$APP_PATH"
+
+required_dirs=(
+  "app/domain"
+  "app/adapters"
+  "app/systems"
+  "spec/domain"
+  "spec/requests"
+  "spec/support"
+)
+
+for dir in "${required_dirs[@]}"; do
+  [[ -d "$dir" ]] || { echo "Missing required directory: $dir"; exit 1; }
+done
+
+if ! grep -q "app/domain" config/application.rb; then
+  echo "Missing autoload/eager-load setup for app/domain in config/application.rb"
+  exit 1
+fi
+
+if [[ ! -f .rubocop.yml ]]; then
+  echo "Missing generated .rubocop.yml"
+  exit 1
+fi
+
+if [[ ! -x bin/rubocop ]]; then
+  echo "Missing or non-executable generated bin/rubocop"
+  exit 1
+fi
+
+if [[ ! -f .rspec ]] || ! cmp -s "$REPO_ROOT/template/rspec/.rspec" .rspec; then
+  echo "Missing or mismatched generated .rspec from template"
+  exit 1
+fi
+
+if [[ ! -f spec/spec_helper.rb ]] || ! cmp -s "$REPO_ROOT/template/rspec/spec/spec_helper.rb" spec/spec_helper.rb; then
+  echo "Missing or mismatched generated spec/spec_helper.rb from template"
+  exit 1
+fi
+
+if [[ ! -f spec/rails_helper.rb ]] || ! cmp -s "$REPO_ROOT/template/rspec/spec/rails_helper.rb" spec/rails_helper.rb; then
+  echo "Missing or mismatched generated spec/rails_helper.rb from template"
+  exit 1
+fi
+
+if [[ ! -x bin/rspec ]]; then
+  echo "Missing or non-executable generated bin/rspec"
+  exit 1
+fi
+
+if ! cmp -s "$REPO_ROOT/template/rspec/bin/rspec" bin/rspec; then
+  echo "Generated bin/rspec does not match template baseline"
+  exit 1
+fi
+
+for cop_file in \
+  lib/rubocop/cop/domain/no_public_attribute_readers.rb \
+  lib/rubocop/cop/rails/helper_method_after_definition.rb \
+  lib/rubocop/cop/rails/no_helper_method.rb \
+  lib/rubocop/cop/rails/no_helper_methods_in_view_modules.rb
+do
+  [[ -f "$cop_file" ]] || { echo "Missing rubocop custom cop: $cop_file"; exit 1; }
+done
+
+if ! grep -q 'config.hosts << "lvh.me"' config/environments/development.rb; then
+  echo "Missing generated development host whitelist for lvh.me"
+  exit 1
+fi
+
+if [[ ! -f config/importmap.rb ]]; then
+  echo "Missing generated config/importmap.rb"
+  exit 1
+fi
+
+if [[ ! -f app/javascript/application.js ]]; then
+  echo "Missing generated app/javascript/application.js"
+  exit 1
+fi
+
+if ! grep -q 'bin/rspec' config/ci.rb; then
+  echo "Generated CI config does not use bin/rspec"
+  exit 1
+fi
+
+if ! grep -q 'bin/importmap audit' config/ci.rb; then
+  echo "Generated CI config does not include importmap audit step"
+  exit 1
+fi
+
+if ! grep -q 'hotwire-livereload' Gemfile; then
+  echo "Missing hotwire-livereload in generated Gemfile"
+  exit 1
+fi
+
+if ! grep -Fq 'stylesheet_link_tag :app, "data-turbo-track": Rails.env.production? ? "reload" : ""' app/views/layouts/application.html.erb &&
+   ! grep -Fq 'stylesheet_link_tag "application", "data-turbo-track": Rails.env.production? ? "reload" : ""' app/views/layouts/application.html.erb; then
+  echo "Generated app layout is not configured for hotwire-livereload-compatible turbo track behavior"
+  exit 1
+fi
+
+if ! grep -Fq 'javascript_importmap_tags' app/views/layouts/application.html.erb; then
+  echo "Generated app layout is missing javascript_importmap_tags"
+  exit 1
+fi
+
+if [[ ! -x bin/importmap ]]; then
+  echo "Missing or non-executable generated bin/importmap"
+  exit 1
+fi
+
+if [[ ! -f .ruby-version ]] || [[ "$(cat .ruby-version)" != "$(cat "$REPO_ROOT/.ruby-version")" ]]; then
+  echo "Generated .ruby-version does not match template Ruby version"
+  exit 1
+fi
+
+if ! grep -Eq "^\s*gem[[:space:]]+[\"']ruby-lsp[\"']" Gemfile; then
+  echo "Missing ruby-lsp in generated Gemfile"
+  exit 1
+fi
+
+if grep -Eq "^\s*gem[[:space:]]+[\"'](awesome_print|rspec-rails|bundler-audit|brakeman|rubocop-rails|rubocop-erb|rubocop|ruby-lsp|hotwire-livereload)[\"'][[:space:]]*,[[:space:]]*[\"']" Gemfile; then
+  echo "Version-constrained quality/dev gems found in generated Gemfile. Generation should keep versions out for new projects."
+  exit 1
+fi
+
+bundle install
+RAILS_EXEC=$(bundle exec ruby -e 'print Gem.bin_path("railties", "rails")')
+bundle exec ruby "$RAILS_EXEC" zeitwerk:check
+./bin/rubocop
+./bin/rspec
+bin/ci

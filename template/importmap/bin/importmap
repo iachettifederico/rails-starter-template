@@ -1,0 +1,22 @@
+#!/usr/bin/env ruby
+require "bundler/setup"
+
+begin
+  require "importmap-rails"
+rescue LoadError
+  warn "Importmap audit skipped: importmap-rails gem is not available."
+  exit 0
+end
+
+importmap_config = File.expand_path("../config/importmap.rb", __dir__)
+
+unless File.exist?(importmap_config)
+  warn "Importmap audit skipped: config/importmap.rb was not generated."
+  exit 0
+end
+
+require "importmap/map"
+require "importmap/commands"
+
+command = (ARGV.empty? ? ["audit"] : ARGV).dup
+Importmap::Commands.start(command)
