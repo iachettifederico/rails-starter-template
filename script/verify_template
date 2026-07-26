@@ -133,6 +133,31 @@ if [[ ! -f spec/requests/base_template_architecture_spec.rb ]]; then
   exit 1
 fi
 
+if ! grep -q '^  root "home#index"$' config/routes.rb; then
+  echo "Generated routes missing root \"home#index\""
+  exit 1
+fi
+
+if [[ ! -f app/controllers/home_controller.rb ]]; then
+  echo "Missing generated home controller"
+  exit 1
+fi
+
+if ! grep -q 'class HomeController < ApplicationController' app/controllers/home_controller.rb; then
+  echo "Generated home controller is missing base class"
+  exit 1
+fi
+
+if [[ ! -f app/views/home/index.html.erb ]]; then
+  echo "Missing generated landing page view"
+  exit 1
+fi
+
+if ! grep -q 'Your generated app is ready.' app/views/home/index.html.erb; then
+  echo "Generated landing page view does not include the baseline description"
+  exit 1
+fi
+
 if ! grep -q 'config.hosts << "lvh.me"' config/environments/development.rb; then
   echo "Missing generated development host whitelist for lvh.me"
   exit 1
@@ -216,6 +241,31 @@ fi
 
 if [[ -s Gemfile.lock ]]; then
   echo "Gemfile.lock should be emptied by the template"
+  exit 1
+fi
+
+if ! git -C "$APP_PATH" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  echo "Generated app should be a git repository"
+  exit 1
+fi
+
+if ! git -C "$APP_PATH" rev-parse --verify HEAD >/dev/null 2>&1; then
+  echo "Generated app should have an initial commit"
+  exit 1
+fi
+
+if [[ "$(git -C "$APP_PATH" rev-list --count HEAD)" != "1" ]]; then
+  echo "Generated app should contain exactly one initial commit"
+  exit 1
+fi
+
+if [[ "$(git -C "$APP_PATH" log -1 --pretty=%s)" != "Initial commit" ]]; then
+  echo "Generated app's single commit is not titled 'Initial commit'"
+  exit 1
+fi
+
+if [[ -n "$(git -C "$APP_PATH" status --porcelain)" ]]; then
+  echo "Generated git repository is not clean after template generation"
   exit 1
 fi
 

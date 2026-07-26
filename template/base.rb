@@ -152,8 +152,51 @@ def write_layout_file(module_name)
           </main>
         </body>
       </html>
+  ERB
+  )
+end
+
+def write_landing_page(module_name)
+  empty_directory "app/controllers"
+  empty_directory "app/views/home"
+
+  replace_or_copy(
+    "app/controllers/home_controller.rb",
+    <<~RUBY,
+      class HomeController < ApplicationController
+        def index
+        end
+      end
+    RUBY
+  )
+
+  replace_or_copy(
+    "app/views/home/index.html.erb",
+    <<~ERB,
+      <section class="space-y-4">
+        <h1 class="text-3xl font-bold"><%= content_for?(:title) ? content_for(:title) : "#{module_name}" %></h1>
+        <p class="text-gray-700">Your generated app is ready.</p>
+      </section>
     ERB
   )
+end
+
+def write_root_route
+  routes = File.read("config/routes.rb")
+
+  return if routes.match?(%r{^\s*root\s+"home#index"}m)
+
+  if routes.match?(%r{^\s*#\s*root\s+"[^"]+"}m)
+    gsub_file("config/routes.rb", %r{^\s*#\s*root\s+"[^"]+"$}, '  root "home#index"')
+    return
+  end
+
+  if routes.match?(%r{^\s*root\s+"[^"]+"}m)
+    gsub_file("config/routes.rb", %r{^\s*root\s+"[^"]+"$}, '  root "home#index"')
+    return
+  end
+
+  insert_into_file("config/routes.rb", "  root \"home#index\"\n", before: /end\s*$/)
 end
 
 def write_ci_config
@@ -267,6 +310,24 @@ def clear_lockfile
   File.write("Gemfile.lock", "")
 end
 
+def ensure_initial_git_commit
+  unless File.directory?(".git")
+    run "git init"
+  end
+
+  if system("git", "rev-parse", "--verify", "HEAD", out: File::NULL, err: File::NULL)
+    return
+  end
+
+  run "git add --all"
+
+  commit_exit_code = system("git", "commit", "-m", "Initial commit", out: File::NULL, err: File::NULL)
+
+  return if commit_exit_code
+
+  raise "Unable to create initial commit. Ensure Git user.name and user.email are configured."
+end
+
 empty_directory "app/domain"
 empty_directory "app/adapters"
 empty_directory "app/systems"
@@ -281,6 +342,8 @@ run "BUNDLE_GEMFILE= bundle install --quiet"
 
 write_application_config(module_name_from_application)
 write_layout_file(module_name_from_application)
+write_landing_page(module_name_from_application)
+write_root_route
 write_ci_config
 write_development_hosts
 
@@ -294,4 +357,5 @@ clear_lockfile
 
 after_bundle do
   clear_lockfile
+  ensure_initial_git_commit
 end
