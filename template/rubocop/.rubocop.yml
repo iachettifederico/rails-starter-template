@@ -1,14 +1,14 @@
 ---
 
 plugins:
-- rubocop-rails
-- rubocop-erb
+  - rubocop-rails
+  - rubocop-erb
 
 require:
-- ./lib/rubocop/cop/domain/no_public_attribute_readers
-- ./lib/rubocop/cop/rails/helper_method_after_definition
-- ./lib/rubocop/cop/rails/no_helper_method
-- ./lib/rubocop/cop/rails/no_helper_methods_in_view_modules
+  - ./lib/rubocop/cop/domain/no_public_attribute_readers
+  - ./lib/rubocop/cop/rails/helper_method_after_definition
+  - ./lib/rubocop/cop/rails/no_helper_method
+  - ./lib/rubocop/cop/rails/no_helper_methods_in_view_modules
 
 AllCops:
   NewCops: enable
@@ -22,9 +22,6 @@ AllCops:
   - tmp/**/*
   - db/**/*.rb
 
-Bundler/OrderedGems:
-  Enabled: false
-
 Layout/CommentIndentation:
   Enabled: false
 
@@ -35,7 +32,8 @@ Layout/SpaceInsideArrayLiteralBrackets:
   Enabled: false
 
 Style/FrozenStringLiteralComment:
-  Enabled: false
+  Enabled: true
+  EnforcedStyle: never
 
 Style/GlobalStdStream:
   Enabled: false

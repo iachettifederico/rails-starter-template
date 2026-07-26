@@ -44,6 +44,21 @@ if [[ ! -x bin/rubocop ]]; then
   exit 1
 fi
 
+if [[ ! -x bin/ci ]]; then
+  echo "Missing or non-executable generated bin/ci"
+  exit 1
+fi
+
+if [[ ! -x bin/bundler-audit ]]; then
+  echo "Missing or non-executable generated bin/bundler-audit"
+  exit 1
+fi
+
+if [[ ! -x bin/brakeman ]]; then
+  echo "Missing or non-executable generated bin/brakeman"
+  exit 1
+fi
+
 if [[ ! -f .rspec ]] || ! cmp -s "$REPO_ROOT/template/rspec/.rspec" .rspec; then
   echo "Missing or mismatched generated .rspec from template"
   exit 1
@@ -69,6 +84,21 @@ if ! cmp -s "$REPO_ROOT/template/rspec/bin/rspec" bin/rspec; then
   exit 1
 fi
 
+if [[ ! -f .reek.yml ]] || ! cmp -s "$REPO_ROOT/template/.reek.yml" .reek.yml; then
+  echo "Missing or mismatched generated .reek.yml from template"
+  exit 1
+fi
+
+if [[ ! -f .rubycritic.yml ]] || ! cmp -s "$REPO_ROOT/template/.rubycritic.yml" .rubycritic.yml; then
+  echo "Missing or mismatched generated .rubycritic.yml from template"
+  exit 1
+fi
+
+if [[ ! -f .flayignore ]] || ! cmp -s "$REPO_ROOT/template/.flayignore" .flayignore; then
+  echo "Missing or mismatched generated .flayignore from template"
+  exit 1
+fi
+
 for cop_file in \
   lib/rubocop/cop/domain/no_public_attribute_readers.rb \
   lib/rubocop/cop/rails/helper_method_after_definition.rb \
@@ -77,6 +107,11 @@ for cop_file in \
 do
   [[ -f "$cop_file" ]] || { echo "Missing rubocop custom cop: $cop_file"; exit 1; }
 done
+
+if [[ ! -f spec/requests/base_template_architecture_spec.rb ]]; then
+  echo "Missing generated base architecture smoke spec"
+  exit 1
+fi
 
 if ! grep -q 'config.hosts << "lvh.me"' config/environments/development.rb; then
   echo "Missing generated development host whitelist for lvh.me"
@@ -119,6 +154,11 @@ if ! grep -Fq 'javascript_importmap_tags' app/views/layouts/application.html.erb
   exit 1
 fi
 
+if [[ ! -f config/queue.yml ]] || [[ ! -f config/cache.yml ]] || [[ ! -f config/cable.yml ]]; then
+  echo "Missing one or more generated Solid stack config files"
+  exit 1
+fi
+
 if [[ ! -x bin/importmap ]]; then
   echo "Missing or non-executable generated bin/importmap"
   exit 1
@@ -134,8 +174,18 @@ if ! grep -Eq "^\s*gem[[:space:]]+[\"']ruby-lsp[\"']" Gemfile; then
   exit 1
 fi
 
+if ! grep -Eq "^\s*gem[[:space:]]+[\"']rspec-rails[\"']" Gemfile; then
+  echo "Missing rspec-rails in generated Gemfile"
+  exit 1
+fi
+
 if grep -Eq "^\s*gem[[:space:]]+[\"'](awesome_print|rspec-rails|bundler-audit|brakeman|rubocop-rails|rubocop-erb|rubocop|ruby-lsp|hotwire-livereload)[\"'][[:space:]]*,[[:space:]]*[\"']" Gemfile; then
   echo "Version-constrained quality/dev gems found in generated Gemfile. Generation should keep versions out for new projects."
+  exit 1
+fi
+
+if [[ -s Gemfile.lock ]]; then
+  echo "Gemfile.lock should be emptied by the template"
   exit 1
 fi
 

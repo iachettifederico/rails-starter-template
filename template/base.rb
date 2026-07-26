@@ -1,212 +1,271 @@
 # frozen_string_literal: true
 
-RUBOCOP_TEMPLATE_DIR = File.join(__dir__, "rubocop")
-RSPEC_TEMPLATE_DIR = File.join(__dir__, "rspec")
-IMPORTMAP_TEMPLATE_DIR = File.join(__dir__, "importmap")
+TEMPLATE_ROOT = File.expand_path(__dir__)
 
-BASE_DIRS = %w[
-  app/domain
-  app/adapters
-  app/systems
-  spec/domain
-  spec/requests
-  spec/support
-].freeze
+def detect_database_gem
+  return "sqlite3" unless File.exist?("Gemfile")
 
-source_ruby_version = File.join(File.expand_path("..", __dir__), ".ruby-version")
-if File.exist?(source_ruby_version)
-  create_file ".ruby-version", File.read(source_ruby_version).strip + "\n", force: true
+  content = File.read("Gemfile")
+  %w[sqlite3 pg postgresql mysql2 trilogy].each do |database_gem|
+    return database_gem if content.match?(%r{^\s*gem\s+"#{Regexp.escape(database_gem)}"})
+  end
+
+  "sqlite3"
 end
 
-def gem_present?(name)
-  File.read("Gemfile").match?(%r{(^|\n)\s*gem\s+['"]#{Regexp.escape(name)}['"]})
+def write_normalized_gemfile(database_gem)
+  root_gems = [
+    "awesome_print",
+    "bootsnap",
+    "image_processing",
+    "importmap-rails",
+    "kamal",
+    "propshaft",
+    "puma",
+    "rails",
+    "solid_cable",
+    "solid_cache",
+    "solid_queue",
+    database_gem,
+    "stimulus-rails",
+    "tailwindcss-rails",
+    "thruster",
+    "turbo-rails",
+    "tzinfo-data",
+  ].select(&:itself)
+
+  lines = []
+  lines << 'source "https://rubygems.org"'
+  lines << ""
+
+  root_gems.each do |gem_name|
+    lines << %(gem "#{gem_name}")
+  end
+
+  lines << ""
+  lines << "group :development, :test do"
+    %w[
+      rspec-rails
+      brakeman
+      bundler-audit
+      debug
+    flay
+    flog
+    reek
+    rubocop
+    rubocop-erb
+    rubocop-rails
+    rubycritic
+  ].sort.each { |gem_name| lines << %(  gem "#{gem_name}") }
+  lines << "end"
+
+  lines << ""
+  lines << "group :development do"
+  %w[
+    hotwire-livereload
+    ruby-lsp
+    web-console
+  ].sort.each { |gem_name| lines << %(  gem "#{gem_name}") }
+  lines << "end"
+
+  lines << ""
+  lines << "group :test do"
+  %w[
+    capybara
+    selenium-webdriver
+  ].sort.each { |gem_name| lines << %(  gem "#{gem_name}") }
+  lines << "end"
+
+  File.write("Gemfile", lines.join("\n") + "\n")
 end
 
-def add_gem_if_missing(name, version = nil, **options)
-  return if gem_present?(name)
+def ensure_executable(file_path)
+  return unless File.exist?(file_path)
 
-  gem(name, version, **options)
+  mode = File.stat(file_path).mode
+  FileUtils.chmod(mode | 0o111, file_path)
 end
 
-BASE_DIRS.each do |path|
-  empty_directory path
-  create_file(File.join(path, ".keep"), "")
+def replace_or_copy(file_path, content)
+  File.write(file_path, content)
 end
 
-add_gem_if_missing("awesome_print")
-add_gem_if_missing("rspec-rails", group: %i[development test])
-add_gem_if_missing("bundler-audit", require: false, group: :development)
-add_gem_if_missing("brakeman", require: false, group: :development)
-add_gem_if_missing("rubocop", require: false, group: :development)
-add_gem_if_missing("rubocop-erb", require: false, group: :development)
-add_gem_if_missing("rubocop-rails", require: false, group: :development)
-add_gem_if_missing("ruby-lsp", require: false, group: :development)
-add_gem_if_missing("hotwire-livereload", group: :development)
-
-def app_bundle_exec(command)
-  run "BUNDLE_GEMFILE=#{File.expand_path("Gemfile")} bundle exec #{command}"
+def module_name_from_application
+  content = File.read("config/application.rb")
+  content.match(%r{\bmodule\s+([A-Za-z]\w*)})&.[](1) || "Application"
 end
+
+def write_application_config(module_name)
+  replace_or_copy(
+    "config/application.rb",
+    <<~RUBY,
+      require_relative "boot"
+
+      require "rails/all"
+
+      Bundler.require(*Rails.groups)
+
+      module #{module_name}
+        class Application < Rails::Application
+          config.load_defaults 8.1
+
+          config.autoload_lib(ignore: %w[assets tasks rubocop])
+
+          config.autoload_paths << Rails.root.join("app/domain")
+          config.autoload_paths << Rails.root.join("app/adapters")
+          config.autoload_paths << Rails.root.join("app/systems")
+          config.eager_load_paths << Rails.root.join("app/domain")
+          config.eager_load_paths << Rails.root.join("app/adapters")
+          config.eager_load_paths << Rails.root.join("app/systems")
+
+          config.generators do |g|
+            g.test_framework :rspec
+          end
+        end
+      end
+    RUBY
+  )
+end
+
+def write_layout_file(module_name)
+  replace_or_copy(
+    "app/views/layouts/application.html.erb",
+    <<~ERB,
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title><%= content_for(:title) || "#{module_name}" %></title>
+          <meta name="viewport" content="width=device-width,initial-scale=1">
+          <meta name="apple-mobile-web-app-capable" content="yes">
+          <meta name="application-name" content="#{module_name}">
+          <meta name="mobile-web-app-capable" content="yes">
+          <%= csrf_meta_tags %>
+          <%= csp_meta_tag %>
+
+          <%= stylesheet_link_tag :app, "data-turbo-track": Rails.env.production? ? "reload" : "" %>
+          <%= javascript_importmap_tags %>
+        </head>
+
+        <body>
+          <main class="container mx-auto mt-28 px-5 flex">
+            <%= yield %>
+          </main>
+        </body>
+      </html>
+    ERB
+  )
+end
+
+def write_ci_config
+  replace_or_copy(
+    "config/ci.rb",
+    <<~RUBY,
+      # Run using bin/ci
+
+      CI.run do
+        step "Setup", "bin/setup --skip-server"
+
+        step "Style: Ruby", "bin/rubocop"
+
+        step "Security: Gem audit", "bin/bundler-audit"
+        step "Security: Importmap vulnerability audit", "bin/importmap audit"
+        step "Security: Brakeman code analysis", "bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error"
+        step "Tests: Rails", "bin/rspec"
+        step "Tests: Seeds", "env RAILS_ENV=test bin/rails db:seed:replant"
+      end
+    RUBY
+  )
+end
+
+def write_development_hosts
+  return if File.read("config/environments/development.rb").include?(%{config.hosts << "lvh.me"})
+
+  inject_into_file(
+    "config/environments/development.rb",
+    "  config.hosts << \"lvh.me\"\n",
+    after: "Rails.application.configure do\n"
+  )
+end
+
+def install_importmap_stack
+  importmap_missing = !File.exist?("config/importmap.rb") || !File.exist?("app/javascript/application.js") || !File.exist?("app/javascript/controllers/application.js")
+  return unless importmap_missing
+
+  run "BUNDLE_GEMFILE= bundle exec rails importmap:install"
+  run "BUNDLE_GEMFILE= bundle exec rails stimulus:install:importmap"
+  run "BUNDLE_GEMFILE= bundle exec rails turbo:install:importmap"
+
+  if File.exist?("bin/importmap")
+    remove_file "bin/importmap"
+  end
+  copy_file File.join(TEMPLATE_ROOT, "importmap/bin/importmap"), "bin/importmap"
+
+  ensure_executable("bin/importmap")
+end
+
+def install_solid_components
+  return if File.exist?("config/queue.yml") && File.exist?("config/cache.yml") && File.exist?("config/cable.yml")
+
+  run "BUNDLE_GEMFILE= bundle exec rails generate solid_cache:install" if !File.exist?("config/cache.yml")
+  run "BUNDLE_GEMFILE= bundle exec rails generate solid_queue:install" if !File.exist?("config/queue.yml")
+  run "BUNDLE_GEMFILE= bundle exec rails generate solid_cable:install" if !File.exist?("config/cable.yml")
+end
+
+def copy_quality_assets
+  copy_file File.join(TEMPLATE_ROOT, "rubocop/.rubocop.yml"), ".rubocop.yml"
+  copy_file File.join(TEMPLATE_ROOT, "rubocop/bin/rubocop"), "bin/rubocop"
+  directory File.join(TEMPLATE_ROOT, "rubocop/lib"), "lib"
+
+  copy_file File.join(TEMPLATE_ROOT, "rspec/.rspec"), ".rspec"
+  copy_file File.join(TEMPLATE_ROOT, "rspec/bin/rspec"), "bin/rspec"
+  copy_file File.join(TEMPLATE_ROOT, "rspec/spec/spec_helper.rb"), "spec/spec_helper.rb"
+  copy_file File.join(TEMPLATE_ROOT, "rspec/spec/rails_helper.rb"), "spec/rails_helper.rb"
+
+  copy_file File.join(TEMPLATE_ROOT, ".reek.yml"), ".reek.yml"
+  copy_file File.join(TEMPLATE_ROOT, ".rubycritic.yml"), ".rubycritic.yml"
+  copy_file File.join(TEMPLATE_ROOT, ".flayignore"), ".flayignore"
+
+  copy_file File.join(TEMPLATE_ROOT, "bin/bundler-audit"), "bin/bundler-audit"
+  copy_file File.join(TEMPLATE_ROOT, "bin/brakeman"), "bin/brakeman"
+  copy_file File.join(TEMPLATE_ROOT, "bin/ci"), "bin/ci"
+
+  copy_file File.join(TEMPLATE_ROOT, "spec/requests/base_template_architecture_spec.rb"), "spec/requests/base_template_architecture_spec.rb"
+
+  ensure_executable("bin/rubocop")
+  ensure_executable("bin/rspec")
+  ensure_executable("bin/bundler-audit")
+  ensure_executable("bin/brakeman")
+  ensure_executable("bin/ci")
+end
+
+def clear_lockfile
+  File.write("Gemfile.lock", "")
+end
+
+empty_directory "app/domain"
+empty_directory "app/adapters"
+empty_directory "app/systems"
+empty_directory "spec/domain"
+empty_directory "spec/requests"
+empty_directory "spec/support"
+
+database_gem = detect_database_gem
+write_normalized_gemfile(database_gem)
+
+run "BUNDLE_GEMFILE= bundle install --quiet"
+
+write_application_config(module_name_from_application)
+write_layout_file(module_name_from_application)
+write_ci_config
+write_development_hosts
+
+install_importmap_stack
+install_solid_components
+
+copy_quality_assets
+
+clear_lockfile
 
 after_bundle do
-  run "rm -rf test"
-
-  unless File.exist?("config/importmap.rb")
-    run "rm -f bin/importmap"
-    app_bundle_exec "bin/rails importmap:install"
-  end
-
-  unless File.exist?("app/javascript/application.js")
-    app_bundle_exec "bin/rails turbo:install"
-  end
-
-  unless Dir.exist?("app/javascript/controllers")
-    app_bundle_exec "bin/rails stimulus:install"
-  end
-
-  app_bundle_exec "bin/rails generate rspec:install"
-
-  template_rspec_dotfile = File.join(RSPEC_TEMPLATE_DIR, ".rspec")
-  template_rspec_spec_helper = File.join(RSPEC_TEMPLATE_DIR, "spec", "spec_helper.rb")
-  template_rspec_rails_helper = File.join(RSPEC_TEMPLATE_DIR, "spec", "rails_helper.rb")
-  template_rspec_bin = File.join(RSPEC_TEMPLATE_DIR, "bin", "rspec")
-
-  if File.exist?(template_rspec_dotfile)
-    create_file ".rspec", File.read(template_rspec_dotfile), force: true
-  end
-
-  if File.exist?(template_rspec_spec_helper)
-    create_file "spec/spec_helper.rb", File.read(template_rspec_spec_helper), force: true
-  end
-
-  if File.exist?(template_rspec_rails_helper)
-    create_file "spec/rails_helper.rb", File.read(template_rspec_rails_helper), force: true
-  end
-
-  if File.exist?(template_rspec_bin)
-    create_file "bin/rspec", File.read(template_rspec_bin), force: true
-    run "chmod +x bin/rspec"
-  end
-
-  template_rubocop_config = File.join(RUBOCOP_TEMPLATE_DIR, ".rubocop.yml")
-  template_rubocop_bin = File.join(RUBOCOP_TEMPLATE_DIR, "bin", "rubocop")
-  domain_cop = File.join(RUBOCOP_TEMPLATE_DIR, "lib", "rubocop", "cop", "domain", "no_public_attribute_readers.rb")
-  helper_after_cop = File.join(RUBOCOP_TEMPLATE_DIR, "lib", "rubocop", "cop", "rails", "helper_method_after_definition.rb")
-  no_helper_method_cop = File.join(RUBOCOP_TEMPLATE_DIR, "lib", "rubocop", "cop", "rails", "no_helper_method.rb")
-  no_helper_view_cop = File.join(RUBOCOP_TEMPLATE_DIR, "lib", "rubocop", "cop", "rails", "no_helper_methods_in_view_modules.rb")
-
-  if File.exist?(template_rubocop_config)
-    create_file ".rubocop.yml", File.read(template_rubocop_config), force: true
-  end
-
-  if File.exist?(template_rubocop_bin)
-    create_file "bin/rubocop", File.read(template_rubocop_bin), force: true
-    run "chmod +x bin/rubocop"
-  end
-
-  [
-    ["lib/rubocop/cop/domain", domain_cop],
-    ["lib/rubocop/cop/rails", helper_after_cop],
-    ["lib/rubocop/cop/rails", no_helper_method_cop],
-    ["lib/rubocop/cop/rails", no_helper_view_cop]
-  ].each do |destination, source|
-    next unless File.exist?(source)
-
-    create_file File.join(destination, File.basename(source)), File.read(source), force: true
-  end
-
-  if File.exist?("config/application.rb")
-    application_rb = File.read("config/application.rb")
-    autoload_lib_line = '    config.autoload_lib(ignore: %w[assets tasks])'
-    ignored_with_rubocop = '    config.autoload_lib(ignore: %w[assets tasks rubocop])'
-    application_rb = application_rb.gsub(autoload_lib_line, ignored_with_rubocop)
-    marker = /\n  end\nend\n\z/
-
-    unless application_rb.include?("app/domain")
-      append = "\n" +
-        "    # Load domain, adapter, and system boundaries in both autoload and eager-load\n" +
-        "    # paths so code loads consistently across environments.\n" +
-        "    config.autoload_paths << Rails.root.join(\"app/domain\")\n" +
-        "    config.autoload_paths << Rails.root.join(\"app/adapters\")\n" +
-        "    config.autoload_paths << Rails.root.join(\"app/systems\")\n" +
-        "    config.eager_load_paths << Rails.root.join(\"app/domain\")\n" +
-        "    config.eager_load_paths << Rails.root.join(\"app/adapters\")\n" +
-        "    config.eager_load_paths << Rails.root.join(\"app/systems\")\n" +
-        "    config.generators do |g|\n" +
-        "      g.test_framework :rspec\n" +
-        "    end"
-
-      if marker.match?(application_rb)
-        application_rb.sub!(marker) { |match| "#{append}#{match}" }
-      else
-        puts "Unable to patch config/application.rb: expected end-of-class marker missing."
-      end
-      File.write("config/application.rb", application_rb)
-    end
-  end
-
-  if File.exist?("config/ci.rb")
-    gsub_file "config/ci.rb", 'step "Tests: Rails", "bin/rails test"', 'step "Tests: Rails", "bin/rspec"'
-    gsub_file "config/ci.rb", 'step "Tests: Rails", "bundle exec rspec"', 'step "Tests: Rails", "bin/rspec"'
-    gsub_file "config/ci.rb", 'step "Test: RSpec", "bundle exec rspec"', 'step "Test: RSpec", "bin/rspec"'
-    gsub_file "config/ci.rb", '# step "Security: Importmap vulnerability audit", "bin/importmap audit"', 'step "Security: Importmap vulnerability audit", "bin/importmap audit"'
-  end
-
-  if File.exist?("app/views/layouts/application.html.erb")
-    layout = File.read("app/views/layouts/application.html.erb")
-
-    gsub_file(
-      "app/views/layouts/application.html.erb",
-      '<%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>',
-      '<%= stylesheet_link_tag :app, "data-turbo-track": Rails.env.production? ? "reload" : "" %>'
-    )
-    gsub_file(
-      "app/views/layouts/application.html.erb",
-      '<%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>',
-      '<%= stylesheet_link_tag "application", "data-turbo-track": Rails.env.production? ? "reload" : "" %>'
-    )
-
-    unless layout.include?(%{<%= javascript_importmap_tags %>})
-      gsub_file(
-        "app/views/layouts/application.html.erb",
-        "\n</head>",
-        "\n    <%= javascript_importmap_tags %>\n</head>"
-      )
-    end
-  end
-
-  template_importmap_bin = File.join(IMPORTMAP_TEMPLATE_DIR, "bin", "importmap")
-  if File.exist?(template_importmap_bin)
-    create_file "bin/importmap", File.read(template_importmap_bin), force: true
-    run "chmod +x bin/importmap"
-  end
-
-  if File.exist?("config/environments/development.rb")
-    development_rb = File.read("config/environments/development.rb")
-
-    unless development_rb.include?(%{config.hosts << "lvh.me"})
-      marker = /Rails\.application\.configure do\n/
-      insertion = "  # Allow local testing using lvh.me (including :3000).\n  config.hosts << \"lvh.me\"\n\n"
-
-      if marker.match?(development_rb)
-        development_rb.sub!(marker) { |match| "#{match}#{insertion}" }
-        File.write("config/environments/development.rb", development_rb)
-      else
-        puts "Unable to patch config/environments/development.rb: expected Rails.application.configure marker missing."
-      end
-    end
-  end
-
-  create_file "spec/requests/base_template_architecture_spec.rb", <<~RUBY
-    require "rails_helper"
-
-    RSpec.describe "Base template setup", type: :request do
-      it "eager-loads domain architecture directories" do
-        expect(Rails.application.config.eager_load_paths).to include(
-          Rails.root.join("app/domain"),
-          Rails.root.join("app/adapters"),
-          Rails.root.join("app/systems")
-        )
-      end
-    end
-  RUBY
+  clear_lockfile
 end
