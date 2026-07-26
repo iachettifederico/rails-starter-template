@@ -211,7 +211,32 @@ def install_solid_components
   run "BUNDLE_GEMFILE= bundle exec rails generate solid_cable:install" if !File.exist?("config/cable.yml")
 end
 
+def install_tailwind_stack
+  app_tailwind_input = File.exist?("app/assets/tailwind/application.css")
+  app_tailwind_output = File.exist?("app/assets/builds/tailwind.css")
+  return if app_tailwind_input && app_tailwind_output
+
+  run "BUNDLE_GEMFILE= bundle exec rails tailwindcss:install"
+
+  remove_file "bin/dev" if File.exist?("bin/dev")
+  remove_file "Procfile.dev" if File.exist?("Procfile.dev")
+
+  write_tailwind_puma_plugin
+end
+
+def write_tailwind_puma_plugin
+  content = File.read("config/puma.rb")
+  return if content.include?("plugin :tailwindcss")
+
+  inject_into_file(
+    "config/puma.rb",
+    "plugin :tailwindcss if ENV.fetch(\"RAILS_ENV\", \"development\") == \"development\"\n",
+    after: "plugin :tmp_restart\n"
+  )
+end
+
 def copy_quality_assets
+  copy_file File.join(TEMPLATE_ROOT, "Makefile"), "Makefile"
   copy_file File.join(TEMPLATE_ROOT, "rubocop/.rubocop.yml"), ".rubocop.yml"
   copy_file File.join(TEMPLATE_ROOT, "rubocop/bin/rubocop"), "bin/rubocop"
   directory File.join(TEMPLATE_ROOT, "rubocop/lib"), "lib"
@@ -261,6 +286,7 @@ write_development_hosts
 
 install_importmap_stack
 install_solid_components
+install_tailwind_stack
 
 copy_quality_assets
 

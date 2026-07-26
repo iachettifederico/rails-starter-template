@@ -175,7 +175,7 @@ Use this file as the controlling implementation plan for the template repo.
 ### 4) Hotwire and dev workflow
 - Importmap + Turbo + Stimulus baseline.
 - Minimal interactive Turbo + Stimulus example in the generated skeleton.
-- keep `bin/dev` and `config/importmap.rb` integration operational.
+- keep `config/importmap.rb` integration operational.
 - Ensure hot reload for HTML/CSS/JS.
 - Add `hotwire-livereload` to generated development defaults and configure layout `data-turbo-track` to be production-only.
 

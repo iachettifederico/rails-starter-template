@@ -49,6 +49,16 @@ if [[ ! -x bin/ci ]]; then
   exit 1
 fi
 
+if [[ ! -f Makefile ]]; then
+  echo "Missing generated Makefile"
+  exit 1
+fi
+
+if ! cmp -s "$REPO_ROOT/template/Makefile" Makefile; then
+  echo "Generated Makefile does not match template baseline"
+  exit 1
+fi
+
 if [[ ! -x bin/bundler-audit ]]; then
   echo "Missing or non-executable generated bin/bundler-audit"
   exit 1
@@ -56,6 +66,16 @@ fi
 
 if [[ ! -x bin/brakeman ]]; then
   echo "Missing or non-executable generated bin/brakeman"
+  exit 1
+fi
+
+if [[ -f bin/dev ]]; then
+  echo "Generated bin/dev should be removed when using Puma tailwind plugin"
+  exit 1
+fi
+
+if [[ -f Procfile.dev ]]; then
+  echo "Generated Procfile.dev should be removed when using Puma tailwind plugin"
   exit 1
 fi
 
@@ -125,6 +145,16 @@ fi
 
 if [[ ! -f app/javascript/application.js ]]; then
   echo "Missing generated app/javascript/application.js"
+  exit 1
+fi
+
+if [[ ! -f app/assets/tailwind/application.css ]] || [[ ! -f app/assets/builds/tailwind.css ]]; then
+  echo "Missing generated Tailwind source or build output files"
+  exit 1
+fi
+
+if ! grep -q 'plugin :tailwindcss' config/puma.rb; then
+  echo "Generated config/puma.rb missing tailwindcss plugin"
   exit 1
 fi
 
