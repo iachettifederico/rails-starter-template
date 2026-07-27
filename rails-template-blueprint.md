@@ -113,16 +113,16 @@ Use this file as the controlling implementation plan for the template repo.
 âââ CHANGELOG.md
 âââ template.rb
 âââ template/
+â   âââ support.rb
 â   âââ base.rb
-â   âââ database.rb
 â   âââ domain.rb
-â   âââ authentication.rb
-â   âââ email.rb
+â   âââ rspec.rb
 â   âââ hotwire.rb
-â   âââ ui.rb
-â   âââ quality.rb
-â   âââ playwright.rb
-â   âââ opencode.rb
+â   âââ tailwind.rb
+â   âââ solid.rb
+â   âââ starter_page.rb
+â   âââ rubocop.rb
+â   âââ quality.rb
 âââ lib/
 â   âââ rails_template/
 â       âââ installer.rb
@@ -138,7 +138,8 @@ Use this file as the controlling implementation plan for the template repo.
 â   âââ bin/
 âââ script/
 â   âââ generate_sandbox_app
-â   âââ verify_template
+â   âââ verify_template
+â   âââ verify_feature_templates
 âââ test/
 â   âââ smoke/
 â       âââ generated_app_spec.rb
@@ -148,6 +149,18 @@ Use this file as the controlling implementation plan for the template repo.
     âââ decision-log.md
     âââ generated-app-checklist.md
 ```
+
+## Composable template execution
+- `template.rb` is the cumulative entrypoint and applies feature templates in a stable order.
+- Feature templates are named for what they install and can be applied directly with `bin/rails app:template LOCATION=/path/to/template/<feature>.rb`.
+- The cumulative order is base, domain, RSpec, Hotwire, Tailwind, Solid components, starter page, RuboCop, then quality.
+- RuboCop must remain immediately before quality in the cumulative entrypoint.
+- Shared methods live in `template/support.rb`; loading support must not itself change the target app.
+- Gem declarations are additive and versionless. Templates must not rebuild an existing app's Gemfile or change its selected database adapter.
+- Each feature must produce no target-app diff when reapplied immediately to its installed output.
+- Every feature schedules a guarded final RuboCop autocorrection. Nested feature application must result in only one `bin/rubocop -A` run.
+- Reapplying the cumulative template to a repository with an existing Git `HEAD` must preserve its lockfile and history.
+- Feature ownership is explicit rather than merge-aware in this milestone. In particular, starter page, RuboCop, and quality assets can replace their owned files; conflict-aware updates remain future work.
 
 ## Module architecture to implement
 
@@ -237,14 +250,14 @@ Use this file as the controlling implementation plan for the template repo.
 - No plaintext password handling in template defaults.
 
 ## Suggested next execution sequence
-1. Implement template entrypoint + helper modules (M0).
-2. Add base installer modules for DB, gems, quality, and OpenCode assets.
-3. Verify milestone with script-based dry-run generation + smoke checks.
-4. Document outcomes and move to Milestone 1 (domain + generic auth baseline).
+1. Keep each new capability in a named feature template.
+2. Add feature-level repeated-application checks before including it in `template.rb`.
+3. Preserve the cumulative fresh-generation verification and standalone feature verification.
+4. Move to Milestone 1 (domain + generic auth baseline) using the same composable structure.
 
 ## Work-state snapshot
-- Completed: requirements extraction, boundary analysis, risk identification, and milestone 0 plan.
-- Active: this blueprint refresh with executable, step-by-step implementation plan.
+- Completed: milestone 0 generator, composable feature extraction, standalone application support, and repeated-application verification.
+- Active: planning the next named feature templates.
 - Blocked: none.
 
 ## Reference files (for implementation only)

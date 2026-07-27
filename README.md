@@ -8,10 +8,11 @@ This repository is the **template generator** for creating private-team Rails ap
 
 Key files:
 
-- `template.rb`: cumulative template entrypoint.
-- `template/base.rb`: first reusable base template.
+- `template.rb`: cumulative template entrypoint that applies every feature template.
+- `template/*.rb`: independently applicable templates named for the feature they install.
 - `script/generate_sandbox_app`: script to scaffold a test app with this template.
 - `script/verify_template`: smoke verification for the template.
+- `script/verify_feature_templates`: standalone and repeated-application verification for every feature.
 - `rails-template-blueprint.md`: implementation plan for milestones.
 - `prompt.org` (optional): original planning prompt and requirement notes.
 
@@ -40,12 +41,33 @@ Quick start:
   - `bundle exec rails new ../my_app --database=sqlite3 -m "$PWD/template.rb"`
 - Run the generator verification flow:
   - `./script/verify_template /tmp`
+- Verify standalone feature installation and idempotence:
+  - `./script/verify_feature_templates /tmp`
 - Run sandbox generation directly (full control over `rails new` options):
   - `./script/generate_sandbox_app /tmp my_app_sandbox --database=sqlite3`
+
+Apply the complete template to an existing Rails repository:
+
+- `bin/rails app:template LOCATION=/path/to/rails-starter-template/template.rb`
+
+Apply one feature to an existing Rails repository:
+
+- `bin/rails app:template LOCATION=/path/to/rails-starter-template/template/domain.rb`
+- `bin/rails app:template LOCATION=/path/to/rails-starter-template/template/rspec.rb`
+- `bin/rails app:template LOCATION=/path/to/rails-starter-template/template/hotwire.rb`
+- `bin/rails app:template LOCATION=/path/to/rails-starter-template/template/tailwind.rb`
+- `bin/rails app:template LOCATION=/path/to/rails-starter-template/template/solid.rb`
+- `bin/rails app:template LOCATION=/path/to/rails-starter-template/template/starter_page.rb`
+- `bin/rails app:template LOCATION=/path/to/rails-starter-template/template/rubocop.rb`
+- `bin/rails app:template LOCATION=/path/to/rails-starter-template/template/quality.rb`
 
 Notes:
 
 - Database is intentionally not enforced by the template; each app chooses it during generation (`--database=...`).
-- The base template focuses on reusable foundations (autoloading, spec layout, quality tooling) only.
+- `template/base.rb` adds only shared baseline dependencies and development host configuration; it does not rebuild an existing Gemfile.
+- Each feature is idempotent when reapplied to its own generated output. Feature-owned configuration files may still replace local edits, so review the target feature before applying it to a customized app.
+- `template/starter_page.rb` intentionally owns the application layout, home controller/view, and root route.
+- Every feature schedules one final `bin/rubocop -A` run when `bin/rubocop` is available. The cumulative template still runs autocorrection only once.
+- Existing repositories with a Git `HEAD` keep their `Gemfile.lock` and commit history. Fresh generation retains the single `Initial commit` behavior.
 - Quality/dev/IDE gems are intentionally added without version pinning so each generated app can lock versions in `Gemfile.lock`.
 - Generated development apps currently run core quality checks with copied RuboCop defaults.
