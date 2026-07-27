@@ -21,9 +21,16 @@ def write_layout_file(module_name)
           <%= javascript_importmap_tags %>
         </head>
 
-        <body>
-          <main class="container mx-auto mt-28 px-5 flex">
-            <%= yield %>
+        <body class="bg-stone-50 text-slate-900 antialiased">
+          <main class="relative min-h-screen overflow-hidden px-6 py-16 sm:px-8 lg:px-12">
+            <div class="pointer-events-none absolute inset-0 -z-10">
+              <div class="absolute left-1/2 top-0 h-72 w-72 -translate-x-1/2 rounded-full bg-sky-200/40 blur-3xl"></div>
+              <div class="absolute right-0 top-24 h-64 w-64 rounded-full bg-emerald-200/30 blur-3xl"></div>
+            </div>
+
+            <div class="mx-auto flex min-h-[calc(100vh-8rem)] w-full max-w-4xl items-center">
+              <%= yield %>
+            </div>
           </main>
         </body>
       </html>
@@ -48,9 +55,30 @@ def write_landing_page(module_name)
   replace_or_copy(
     "app/views/home/index.html.erb",
     <<~ERB,
-      <section class="space-y-4">
-        <h1 class="text-3xl font-bold"><%= content_for?(:title) ? content_for(:title) : "#{module_name}" %></h1>
-        <p class="text-gray-700">Your generated app is ready.</p>
+      <section class="w-full rounded-3xl border border-slate-200 bg-white/90 p-8 shadow-sm backdrop-blur sm:p-10 lg:p-12">
+        <div class="flex flex-wrap items-center gap-3 text-sm">
+          <span class="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 font-medium text-emerald-700 ring-1 ring-inset ring-emerald-200">
+            Ready to build
+          </span>
+          <span class="text-slate-500">Rails starter template</span>
+        </div>
+
+        <div class="mt-6 space-y-4">
+          <h1 class="text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl"><%= content_for?(:title) ? content_for(:title) : "#{module_name}" %></h1>
+          <p class="max-w-2xl text-lg leading-8 text-slate-600">Your generated app is ready.</p>
+        </div>
+
+        <div class="mt-10 grid gap-4 sm:grid-cols-2">
+          <div class="rounded-2xl bg-slate-50 p-5 ring-1 ring-slate-200">
+            <p class="text-sm font-medium text-slate-500">Start here</p>
+            <p class="mt-2 text-sm leading-6 text-slate-700">Open <span class="font-medium text-slate-900">app/views/home/index.html.erb</span> to replace this page with your product.</p>
+          </div>
+
+          <div class="rounded-2xl bg-slate-50 p-5 ring-1 ring-slate-200">
+            <p class="text-sm font-medium text-slate-500">Next step</p>
+            <p class="mt-2 text-sm leading-6 text-slate-700">Wire up your first feature in <span class="font-medium text-slate-900">app/controllers/home_controller.rb</span> or add a new page.</p>
+          </div>
+        </div>
       </section>
     ERB
   )
