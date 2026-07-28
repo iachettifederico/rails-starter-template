@@ -7,6 +7,7 @@
 - Make feature Gemfile changes additive and idempotent instead of rebuilding the complete Gemfile.
 - Restore the curated Gemfile for fresh cumulative generation while keeping existing-app feature installation additive.
 - Append missing Solid gem declarations in sorted order.
+- Ensure `hotwire-livereload` is auto-required so its development middleware and browser client are active.
 - Run one guarded `bin/rubocop -A` callback after feature installation when RuboCop is available.
 - Preserve `Gemfile.lock` and Git history when applying the cumulative template to a repository that already has a commit.
 - Add `script/verify_feature_templates` to verify standalone feature installation, second-run idempotence, cumulative reapplication, and the complete quality suite.

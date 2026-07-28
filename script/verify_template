@@ -285,6 +285,12 @@ if [[ -n "$(git -C "$APP_PATH" status --porcelain)" ]]; then
 fi
 
 bundle install
+
+if ! env RAILS_ENV=development bin/rails runner 'abort "Missing hotwire-livereload engine" unless defined?(Hotwire::Livereload::Engine)'; then
+  echo "Generated development app did not load hotwire-livereload"
+  exit 1
+fi
+
 RAILS_EXEC=$(bundle exec ruby -e 'print Gem.bin_path("railties", "rails")')
 bundle exec ruby "$RAILS_EXEC" zeitwerk:check
 ./bin/rubocop

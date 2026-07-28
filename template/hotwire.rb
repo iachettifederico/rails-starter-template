@@ -41,10 +41,21 @@ def configure_hotwire_layout
   File.write(layout_file, content)
 end
 
+def ensure_hotwire_livereload_autoload
+  add_gem_unless_declared "hotwire-livereload", "group: :development"
+
+  gemfile = File.read("Gemfile")
+  updated_gemfile = gemfile.gsub(/^\s*gem\s+["']hotwire-livereload["'].*$/) do |declaration|
+    declaration.gsub(/,\s*require:\s*false/, "")
+  end
+
+  File.write("Gemfile", updated_gemfile) if updated_gemfile != gemfile
+end
+
 add_gem_unless_declared "importmap-rails"
 add_gem_unless_declared "stimulus-rails"
 add_gem_unless_declared "turbo-rails"
-add_gem_unless_declared "hotwire-livereload", "group: :development"
+ensure_hotwire_livereload_autoload
 
 run "BUNDLE_GEMFILE= bundle install --quiet"
 

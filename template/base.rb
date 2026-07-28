@@ -52,7 +52,7 @@ def write_normalized_gemfile(database_gem)
     "rubycritic"     => "require: false",
   }
   development_gems = {
-    "hotwire-livereload" => "require: false",
+    "hotwire-livereload" => nil,
     "ruby-lsp"           => "require: false",
     "web-console"        => nil,
   }
