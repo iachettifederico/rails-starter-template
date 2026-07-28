@@ -1,8 +1,9 @@
 source "https://rubygems.org"
 
-gem "rails", "~> 8.1"
+gem "rails", "~> 8.1.3"
+gem "ruby-lsp", "~> 0.26.10"
 
 group :development do
   # Used to run the template generator from this repository.
-  gem "rake"
+  gem "rake", "~> 13.4.2"
 end
