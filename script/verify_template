@@ -234,6 +234,21 @@ if ! grep -Eq "^\s*gem[[:space:]]+[\"']rspec-rails[\"']" Gemfile; then
   exit 1
 fi
 
+if ! grep -Eq '^gem "sqlite3"$' Gemfile; then
+  echo "Generated Gemfile did not preserve the selected sqlite3 database adapter"
+  exit 1
+fi
+
+if grep -Eq '^gem "(jbuilder|rubocop-rails-omakase)"' Gemfile; then
+  echo "Generated Gemfile retained a Rails default outside the curated dependency set"
+  exit 1
+fi
+
+if grep -Eq '^gem "rails",' Gemfile; then
+  echo "Generated Gemfile should leave the Rails version unpinned"
+  exit 1
+fi
+
 if grep -Eq "^\s*gem[[:space:]]+[\"'](awesome_print|rspec-rails|bundler-audit|brakeman|rubocop-rails|rubocop-erb|rubocop|ruby-lsp|hotwire-livereload)[\"'][[:space:]]*,[[:space:]]*[\"']" Gemfile; then
   echo "Version-constrained quality/dev gems found in generated Gemfile. Generation should keep versions out for new projects."
   exit 1

@@ -156,7 +156,8 @@ Use this file as the controlling implementation plan for the template repo.
 - The cumulative order is base, domain, RSpec, Hotwire, Tailwind, Solid components, starter page, RuboCop, then quality.
 - RuboCop must remain immediately before quality in the cumulative entrypoint.
 - Shared methods live in `template/support.rb`; loading support must not itself change the target app.
-- Gem declarations are additive and versionless. Templates must not rebuild an existing app's Gemfile or change its selected database adapter.
+- Fresh apps generated through the cumulative entrypoint receive a curated, versionless Gemfile that preserves the selected database adapter.
+- Feature templates and cumulative application to an existing app add declarations without rebuilding its Gemfile.
 - Each feature must produce no target-app diff when reapplied immediately to its installed output.
 - Every feature schedules a guarded final RuboCop autocorrection. Nested feature application must result in only one `bin/rubocop -A` run.
 - Reapplying the cumulative template to a repository with an existing Git `HEAD` must preserve its lockfile and history.

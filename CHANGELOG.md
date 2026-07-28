@@ -5,6 +5,8 @@
 - Split the cumulative template into independently applicable feature templates for base setup, domain architecture, RSpec, Hotwire, Tailwind, Solid components, the starter page, RuboCop, and remaining quality tooling.
 - Keep `template.rb` as the ordered cumulative entrypoint, with RuboCop applied immediately before quality.
 - Make feature Gemfile changes additive and idempotent instead of rebuilding the complete Gemfile.
+- Restore the curated Gemfile for fresh cumulative generation while keeping existing-app feature installation additive.
+- Append missing Solid gem declarations in sorted order.
 - Run one guarded `bin/rubocop -A` callback after feature installation when RuboCop is available.
 - Preserve `Gemfile.lock` and Git history when applying the cumulative template to a repository that already has a commit.
 - Add `script/verify_feature_templates` to verify standalone feature installation, second-run idempotence, cumulative reapplication, and the complete quality suite.

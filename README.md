@@ -64,7 +64,8 @@ Apply one feature to an existing Rails repository:
 Notes:
 
 - Database is intentionally not enforced by the template; each app chooses it during generation (`--database=...`).
-- `template/base.rb` adds only shared baseline dependencies and development host configuration; it does not rebuild an existing Gemfile.
+- Fresh apps generated with the cumulative `template.rb` receive a curated, grouped Gemfile while preserving the database selected by `rails new`.
+- Feature templates add dependencies without rebuilding an existing app's Gemfile.
 - Each feature is idempotent when reapplied to its own generated output. Feature-owned configuration files may still replace local edits, so review the target feature before applying it to a customized app.
 - `template/starter_page.rb` intentionally owns the application layout, home controller/view, and root route.
 - Every feature schedules one final `bin/rubocop -A` run when `bin/rubocop` is available. The cumulative template still runs autocorrection only once.

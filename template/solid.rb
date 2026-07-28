@@ -8,9 +8,9 @@ def install_solid_components
   run "BUNDLE_GEMFILE= bundle exec rails generate solid_cable:install" unless File.exist?("config/cable.yml")
 end
 
+add_gem_unless_declared "solid_cable"
 add_gem_unless_declared "solid_cache"
 add_gem_unless_declared "solid_queue"
-add_gem_unless_declared "solid_cable"
 
 run "BUNDLE_GEMFILE= bundle install --quiet"
 install_solid_components
