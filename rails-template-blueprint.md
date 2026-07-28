@@ -118,6 +118,7 @@ Use this file as the controlling implementation plan for the template repo.
 â   âââ domain.rb
 â   âââ rspec.rb
 â   âââ hotwire.rb
+â   âââ reactionview.rb
 â   âââ tailwind.rb
 â   âââ solid.rb
 â   âââ starter_page.rb
@@ -153,7 +154,7 @@ Use this file as the controlling implementation plan for the template repo.
 ## Composable template execution
 - `template.rb` is the cumulative entrypoint and applies feature templates in a stable order.
 - Feature templates are named for what they install and can be applied directly with `bin/rails app:template LOCATION=/path/to/template/<feature>.rb`.
-- The cumulative order is base, domain, RSpec, Hotwire, Tailwind, Solid components, starter page, RuboCop, then quality.
+- The cumulative order is base, domain, RSpec, Hotwire, ReActionView, Tailwind, Solid components, starter page, RuboCop, then quality.
 - RuboCop must remain immediately before quality in the cumulative entrypoint.
 - Shared methods live in `template/support.rb`; loading support must not itself change the target app.
 - Fresh apps generated through the cumulative entrypoint receive a curated, versionless Gemfile that preserves the selected database adapter.
@@ -194,6 +195,8 @@ Use this file as the controlling implementation plan for the template repo.
 - Add `hotwire-livereload` to generated development defaults and configure layout `data-turbo-track` to be production-only.
 
 ### 5) UI and design language
+- Use ReActionView and Herb for development-time HTML ERB processing, validation, and debug output.
+- Keep ReActionView in development/test groups and guard its initializer so production does not require the gem.
 - Local Tailwind pattern library with:
   - tokens
   - forms, buttons, cards, alerts, tables, dialogs, empty states
@@ -230,7 +233,7 @@ Use this file as the controlling implementation plan for the template repo.
 - Add mandatory tooling (RSpec + quality + security + developer tooling wrappers).
 - Add `awesome_print`, quality/security tooling, and the committed RSpec baseline (`.rspec`, spec helpers, `bin/rspec`).
 - Add default `config.hosts << "lvh.me"` in development for local subdomain testing.
-- Keep Hotwire/importmap defaults from Rails; defer Tailwind/ReActionView integration.
+- Integrate Hotwire/importmap, Tailwind, and development-time ReActionView validation.
 - Add quality + smoke docs/checklist and `bin/ci` wrapper generation.
 - Add OpenCode docs/commands with no absolute path assumptions.
 

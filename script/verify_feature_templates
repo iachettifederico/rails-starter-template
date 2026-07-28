@@ -29,6 +29,7 @@ features=(
   domain
   rspec
   hotwire
+  reactionview
   tailwind
   solid
   starter_page
@@ -72,6 +73,8 @@ fi
 
 (
   cd "$APP_PATH"
+  env RAILS_ENV=development bin/rails runner 'abort "ReActionView development configuration is inactive" unless ReActionView.config.intercept_erb && ReActionView.config.debug_mode_enabled?'
+  env RAILS_ENV=test bin/rails runner 'abort "ReActionView test configuration is incorrect" if ReActionView.config.intercept_erb || ReActionView.config.validation_mode != :raise'
   bin/rails zeitwerk:check
   bin/rubocop
   bin/rspec

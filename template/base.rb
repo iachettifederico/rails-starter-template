@@ -44,6 +44,7 @@ def write_normalized_gemfile(database_gem)
     "debug"          => 'platforms: %i[mri windows], require: "debug/prelude"',
     "flay"           => "require: false",
     "flog"           => "require: false",
+    "reactionview"   => nil,
     "reek"           => "require: false",
     "rspec-rails"    => nil,
     "rubocop"        => "require: false",

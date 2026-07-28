@@ -31,6 +31,7 @@ Key files:
 
 - Generated app defaults now include `hotwire-livereload` in the development group and a layout-ready `data-turbo-track` configuration for Hotwire auto reload behavior.
 - Generated app defaults also now ensure importmap/turbo/stimulus baseline setup is created (`config/importmap.rb`, `app/javascript/application.js`, `javascript_importmap_tags`) so hot reload has a working Hotwire JS runtime.
+- Generated development apps process HTML ERB templates with ReActionView and Herb, with debug mode enabled only in development.
 
 Quick start:
 
@@ -55,6 +56,7 @@ Apply one feature to an existing Rails repository:
 - `bin/rails app:template LOCATION=/path/to/rails-starter-template/template/domain.rb`
 - `bin/rails app:template LOCATION=/path/to/rails-starter-template/template/rspec.rb`
 - `bin/rails app:template LOCATION=/path/to/rails-starter-template/template/hotwire.rb`
+- `bin/rails app:template LOCATION=/path/to/rails-starter-template/template/reactionview.rb`
 - `bin/rails app:template LOCATION=/path/to/rails-starter-template/template/tailwind.rb`
 - `bin/rails app:template LOCATION=/path/to/rails-starter-template/template/solid.rb`
 - `bin/rails app:template LOCATION=/path/to/rails-starter-template/template/starter_page.rb`
@@ -67,6 +69,7 @@ Notes:
 - Fresh apps generated with the cumulative `template.rb` receive a curated, grouped Gemfile while preserving the database selected by `rails new`.
 - Feature templates add dependencies without rebuilding an existing app's Gemfile.
 - Each feature is idempotent when reapplied to its own generated output. Feature-owned configuration files may still replace local edits, so review the target feature before applying it to a customized app.
+- `template/reactionview.rb` owns `config/initializers/reactionview.rb`; the initializer is guarded so production boots when development/test gems are excluded.
 - `template/starter_page.rb` intentionally owns the application layout, home controller/view, and root route.
 - Every feature schedules one final `bin/rubocop -A` run when `bin/rubocop` is available. The cumulative template still runs autocorrection only once.
 - Existing repositories with a Git `HEAD` keep their `Gemfile.lock` and commit history. Fresh generation retains the single `Initial commit` behavior.

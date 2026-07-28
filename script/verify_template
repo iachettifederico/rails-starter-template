@@ -234,6 +234,16 @@ if ! grep -Eq "^\s*gem[[:space:]]+[\"']rspec-rails[\"']" Gemfile; then
   exit 1
 fi
 
+if ! grep -Eq '^\s+gem "reactionview"$' Gemfile; then
+  echo "Missing versionless reactionview dependency in the development/test group"
+  exit 1
+fi
+
+if [[ ! -f config/initializers/reactionview.rb ]]; then
+  echo "Missing ReActionView initializer"
+  exit 1
+fi
+
 if ! grep -Eq '^gem "sqlite3"$' Gemfile; then
   echo "Generated Gemfile did not preserve the selected sqlite3 database adapter"
   exit 1
@@ -249,7 +259,7 @@ if grep -Eq '^gem "rails",' Gemfile; then
   exit 1
 fi
 
-if grep -Eq "^\s*gem[[:space:]]+[\"'](awesome_print|rspec-rails|bundler-audit|brakeman|rubocop-rails|rubocop-erb|rubocop|ruby-lsp|hotwire-livereload)[\"'][[:space:]]*,[[:space:]]*[\"']" Gemfile; then
+if grep -Eq "^\s*gem[[:space:]]+[\"'](awesome_print|rspec-rails|bundler-audit|brakeman|reactionview|rubocop-rails|rubocop-erb|rubocop|ruby-lsp|hotwire-livereload)[\"'][[:space:]]*,[[:space:]]*[\"']" Gemfile; then
   echo "Version-constrained quality/dev gems found in generated Gemfile. Generation should keep versions out for new projects."
   exit 1
 fi
@@ -288,6 +298,21 @@ bundle install
 
 if ! env RAILS_ENV=development bin/rails runner 'abort "Missing hotwire-livereload engine" unless defined?(Hotwire::Livereload::Engine)'; then
   echo "Generated development app did not load hotwire-livereload"
+  exit 1
+fi
+
+if ! env RAILS_ENV=development bin/rails runner 'abort "ReActionView development configuration is inactive" unless ReActionView.config.intercept_erb && ReActionView.config.debug_mode_enabled?'; then
+  echo "Generated development app did not enable ReActionView"
+  exit 1
+fi
+
+if ! env RAILS_ENV=test bin/rails runner 'abort "ReActionView test configuration is incorrect" if ReActionView.config.intercept_erb || ReActionView.config.validation_mode != :raise'; then
+  echo "Generated test app did not keep ReActionView interception disabled with strict validation"
+  exit 1
+fi
+
+if ! env BUNDLE_WITHOUT=development:test RAILS_ENV=production SECRET_KEY_BASE_DUMMY=1 bin/rails runner 'abort "ReActionView unexpectedly loaded in production" if defined?(ReActionView)'; then
+  echo "Generated production app did not boot safely without ReActionView"
   exit 1
 fi
 
