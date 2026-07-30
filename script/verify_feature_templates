@@ -26,6 +26,7 @@ git -C "$APP_PATH" commit -m "Initial Rails scaffold" >/dev/null
 
 features=(
   base
+  direnv
   domain
   rspec
   hotwire

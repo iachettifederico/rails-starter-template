@@ -12,6 +12,7 @@
 - Run one guarded `bin/rubocop -A` callback after feature installation when RuboCop is available.
 - Preserve `Gemfile.lock` and Git history when applying the cumulative template to a repository that already has a commit.
 - Add `script/verify_feature_templates` to verify standalone feature installation, second-run idempotence, cumulative reapplication, and the complete quality suite.
+- Add direnv setup for the generator and a composable feature with a committed `.envrc` that loads `${HOME}/myNixOS` using the project's Ruby version while keeping `.direnv/` ignored.
 
 ## v0.1.6
 

@@ -115,6 +115,7 @@ Use this file as the controlling implementation plan for the template repo.
 âââ template/
 â   âââ support.rb
 â   âââ base.rb
+â   âââ direnv.rb
 â   âââ domain.rb
 â   âââ rspec.rb
 â   âââ hotwire.rb
@@ -154,7 +155,7 @@ Use this file as the controlling implementation plan for the template repo.
 ## Composable template execution
 - `template.rb` is the cumulative entrypoint and applies feature templates in a stable order.
 - Feature templates are named for what they install and can be applied directly with `bin/rails app:template LOCATION=/path/to/template/<feature>.rb`.
-- The cumulative order is base, domain, RSpec, Hotwire, ReActionView, Tailwind, Solid components, starter page, RuboCop, then quality.
+- The cumulative order is base, direnv, domain, RSpec, Hotwire, ReActionView, Tailwind, Solid components, starter page, RuboCop, then quality.
 - RuboCop must remain immediately before quality in the cumulative entrypoint.
 - Shared methods live in `template/support.rb`; loading support must not itself change the target app.
 - Fresh apps generated through the cumulative entrypoint receive a curated, versionless Gemfile that preserves the selected database adapter.
@@ -233,6 +234,7 @@ Use this file as the controlling implementation plan for the template repo.
 - Add mandatory tooling (RSpec + quality + security + developer tooling wrappers).
 - Add `awesome_print`, quality/security tooling, and the committed RSpec baseline (`.rspec`, spec helpers, `bin/rspec`).
 - Add default `config.hosts << "lvh.me"` in development for local subdomain testing.
+- Add a committed direnv configuration that selects the generated app's Ruby shell from the team's Nix flake.
 - Integrate Hotwire/importmap, Tailwind, and development-time ReActionView validation.
 - Add quality + smoke docs/checklist and `bin/ci` wrapper generation.
 - Add OpenCode docs/commands with no absolute path assumptions.
@@ -250,6 +252,7 @@ Use this file as the controlling implementation plan for the template repo.
 - Baseline docs and generated app checklist present.
 - `config/ci.rb` routes the test step through `bin/rspec`.
 - Development host whitelist includes `lvh.me` for local testing.
+- `.envrc` is committed, uses the generated `.ruby-version`, and contains no user-specific absolute path.
 - No references to Mi Viaje-specific entities or absolute paths.
 - No plaintext password handling in template defaults.
 

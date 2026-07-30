@@ -3,6 +3,7 @@ ENV.delete("BUNDLE_GEMFILE")
 @rails_starter_cumulative_template = true
 
 apply File.join(__dir__, "template/base.rb")
+apply File.join(__dir__, "template/direnv.rb")
 apply File.join(__dir__, "template/domain.rb")
 apply File.join(__dir__, "template/rspec.rb")
 apply File.join(__dir__, "template/hotwire.rb")

@@ -28,6 +28,7 @@ Key files:
   - executable `bin/rspec` copied as the project test entrypoint.
 
 - Generated development apps now allow local subdomain testing via `lvh.me` by default.
+- This repository and generated apps include a committed `.envrc` that loads the Ruby-specific shell from `${HOME}/myNixOS` through nix-direnv. Run `direnv allow` after cloning or generation.
 
 - Generated app defaults now include `hotwire-livereload` in the development group and a layout-ready `data-turbo-track` configuration for Hotwire auto reload behavior.
 - Generated app defaults also now ensure importmap/turbo/stimulus baseline setup is created (`config/importmap.rb`, `app/javascript/application.js`, `javascript_importmap_tags`) so hot reload has a working Hotwire JS runtime.
@@ -54,6 +55,7 @@ Apply the complete template to an existing Rails repository:
 Apply one feature to an existing Rails repository:
 
 - `bin/rails app:template LOCATION=/path/to/rails-starter-template/template/domain.rb`
+- `bin/rails app:template LOCATION=/path/to/rails-starter-template/template/direnv.rb`
 - `bin/rails app:template LOCATION=/path/to/rails-starter-template/template/rspec.rb`
 - `bin/rails app:template LOCATION=/path/to/rails-starter-template/template/hotwire.rb`
 - `bin/rails app:template LOCATION=/path/to/rails-starter-template/template/reactionview.rb`
@@ -66,6 +68,7 @@ Apply one feature to an existing Rails repository:
 Notes:
 
 - Database is intentionally not enforced by the template; each app chooses it during generation (`--database=...`).
+- The `.envrc` files expect direnv, nix-direnv's `use flake` integration, and a flake at `${HOME}/myNixOS`.
 - Fresh apps generated with the cumulative `template.rb` receive a curated, grouped Gemfile while preserving the database selected by `rails new`.
 - Feature templates add dependencies without rebuilding an existing app's Gemfile.
 - Each feature is idempotent when reapplied to its own generated output. Feature-owned configuration files may still replace local edits, so review the target feature before applying it to a customized app.

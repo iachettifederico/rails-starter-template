@@ -54,6 +54,31 @@ if [[ ! -f Makefile ]]; then
   exit 1
 fi
 
+if [[ ! -f .envrc ]] || ! cmp -s "$REPO_ROOT/template/direnv/.envrc" .envrc; then
+  echo "Missing or mismatched generated .envrc from template"
+  exit 1
+fi
+
+if ! bash -n .envrc; then
+  echo "Generated .envrc has invalid shell syntax"
+  exit 1
+fi
+
+if ! grep -Fxq '!/.envrc' .gitignore; then
+  echo "Generated .gitignore does not commit the shared .envrc"
+  exit 1
+fi
+
+if ! grep -Fxq '/.direnv/' .gitignore; then
+  echo "Generated .gitignore does not ignore direnv state"
+  exit 1
+fi
+
+if grep -Fq '/home/fedex' .envrc; then
+  echo "Generated .envrc contains a machine-specific absolute path"
+  exit 1
+fi
+
 if ! cmp -s "$REPO_ROOT/template/Makefile" Makefile; then
   echo "Generated Makefile does not match template baseline"
   exit 1
@@ -286,6 +311,11 @@ fi
 
 if ! git -C "$APP_PATH" rev-parse --verify HEAD >/dev/null 2>&1; then
   echo "Generated app should have an initial commit"
+  exit 1
+fi
+
+if ! git -C "$APP_PATH" ls-files --error-unmatch .envrc >/dev/null 2>&1; then
+  echo "Generated .envrc should be tracked in the initial commit"
   exit 1
 fi
 
