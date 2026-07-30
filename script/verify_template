@@ -198,6 +198,16 @@ if ! grep -q 'hotwire-livereload' Gemfile; then
   exit 1
 fi
 
+if ! grep -Eq '^\s*gem[[:space:]]+["\'']ruby-vips["\'']' Gemfile; then
+  echo "Missing ruby-vips in generated Gemfile"
+  exit 1
+fi
+
+if grep -Eq '^\s*gem[[:space:]]+["\'']ruby-vips["\''][[:space:]]*,' Gemfile; then
+  echo "Generated ruby-vips should not be version-constrained"
+  exit 1
+fi
+
 if ! grep -Fq 'stylesheet_link_tag :app, "data-turbo-track": Rails.env.production? ? "reload" : ""' app/views/layouts/application.html.erb &&
    ! grep -Fq 'stylesheet_link_tag "application", "data-turbo-track": Rails.env.production? ? "reload" : ""' app/views/layouts/application.html.erb; then
   echo "Generated app layout is not configured for hotwire-livereload-compatible turbo track behavior"
