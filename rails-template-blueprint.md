@@ -211,8 +211,9 @@ Use this file as the controlling implementation plan for the template repo.
 - Scaffold future shell contract outputs (no native app builds in v1).
 
 ### 7) Workflow + tool stack
-- Keep AI workflow docs in repo and align with domain/delivery boundaries.
-- Add OpenCode command/agent/skill references without local filesystem paths.
+- Generate a concise managed `AGENTS.md` policy plus detailed engineering workflow, boundary, checklist, and complete OOP/OOD/TDD heuristic documents.
+- Generate an auto-discovered OpenCode `ood-tdd` routing skill without local filesystem paths or runtime knowledge-base dependencies.
+- Preserve unrelated `AGENTS.md` content when applying the workflow feature to an existing repository.
 - Include wrapper checks and startup scripts for repeatable milestones.
 
 ## Security and hardening baseline
@@ -238,6 +239,7 @@ Use this file as the controlling implementation plan for the template repo.
 - Integrate Hotwire/importmap, Tailwind, and development-time ReActionView validation.
 - Add quality + smoke docs/checklist and `bin/ci` wrapper generation.
 - Add OpenCode docs/commands with no absolute path assumptions.
+- Add the composable `ai_workflow` feature immediately after the domain baseline.
 
 ### Out of scope (M0)
 - Full auth implementation details.
@@ -254,6 +256,7 @@ Use this file as the controlling implementation plan for the template repo.
 - Development host whitelist includes `lvh.me` for local testing.
 - `.envrc` is committed, uses the generated `.ruby-version`, and contains no user-specific absolute path.
 - No references to Mi Viaje-specific entities or absolute paths.
+- Root agent policy, engineering guidance, and the OpenCode OOD/TDD skill are present and self-contained.
 - No plaintext password handling in template defaults.
 
 ## Suggested next execution sequence
@@ -263,7 +266,7 @@ Use this file as the controlling implementation plan for the template repo.
 4. Move to Milestone 1 (domain + generic auth baseline) using the same composable structure.
 
 ## Work-state snapshot
-- Completed: milestone 0 generator, composable feature extraction, standalone application support, and repeated-application verification.
+- Completed: milestone 0 generator, composable feature extraction, portable AI/OOP workflow guidance, standalone application support, and repeated-application verification.
 - Active: planning the next named feature templates.
 - Blocked: none.
 

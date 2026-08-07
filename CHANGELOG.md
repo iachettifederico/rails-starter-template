@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Add a composable `ai_workflow` feature that generates a human-first development workflow, domain/delivery boundaries, a development checklist, and the complete `Diseno a la Gorra` OOP/OOD/TDD heuristic ledger with source provenance.
+- Add a concise managed policy block to generated root `AGENTS.md` while preserving unrelated existing instructions.
+- Add an auto-discovered `.opencode/skills/ood-tdd/SKILL.md` router without machine-local Dojo, Graphify, or configuration dependencies.
+
 ## v0.2.0
 
 - Split the cumulative template into independently applicable feature templates for base setup, domain architecture, RSpec, Hotwire, Tailwind, Solid components, the starter page, RuboCop, and remaining quality tooling.
