@@ -19,15 +19,20 @@ fi
 rm -rf "$APP_PATH"
 
 RAILS_EXEC=$(bundle exec ruby -e 'print Gem.bin_path("railties", "rails")')
-BUNDLE_GEMFILE= bundle exec ruby "$RAILS_EXEC" new "$APP_PATH" --database=sqlite3 --skip-bundle
+BUNDLE_GEMFILE= bundle exec ruby "$RAILS_EXEC" new "$APP_PATH" --database=sqlite3 --skip-bundle --skip-jbuilder
 
 git -C "$APP_PATH" add --all
 git -C "$APP_PATH" commit -m "Initial Rails scaffold" >/dev/null
+
+printf '# Existing Project Instructions\n\nKeep this project-specific guidance.\n' > "$APP_PATH/AGENTS.md"
+git -C "$APP_PATH" add AGENTS.md
+git -C "$APP_PATH" commit -m "Add existing agent instructions" >/dev/null
 
 features=(
   base
   direnv
   domain
+  ai_workflow
   rspec
   hotwire
   reactionview
@@ -60,6 +65,17 @@ for feature in "${features[@]}"; do
     exit 1
   fi
 done
+
+if ! grep -Fq 'Keep this project-specific guidance.' "$APP_PATH/AGENTS.md"; then
+  echo "ai_workflow template replaced unrelated AGENTS.md content"
+  exit 1
+fi
+
+if [[ "$(grep -Fxc '<!-- rails-starter-template:ai-workflow:start -->' "$APP_PATH/AGENTS.md")" != "1" ]] ||
+   [[ "$(grep -Fxc '<!-- rails-starter-template:ai-workflow:end -->' "$APP_PATH/AGENTS.md")" != "1" ]]; then
+  echo "ai_workflow template did not produce exactly one managed AGENTS.md block"
+  exit 1
+fi
 
 (
   cd "$APP_PATH"

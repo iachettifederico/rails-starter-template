@@ -29,6 +29,70 @@ for dir in "${required_dirs[@]}"; do
   [[ -d "$dir" ]] || { echo "Missing required directory: $dir"; exit 1; }
 done
 
+if [[ ! -f AGENTS.md ]]; then
+  echo "Missing generated AGENTS.md"
+  exit 1
+fi
+
+if [[ "$(grep -Fxc '<!-- rails-starter-template:ai-workflow:start -->' AGENTS.md)" != "1" ]] ||
+   [[ "$(grep -Fxc '<!-- rails-starter-template:ai-workflow:end -->' AGENTS.md)" != "1" ]]; then
+  echo "Generated AGENTS.md does not contain exactly one managed ai_workflow block"
+  exit 1
+fi
+
+ai_workflow_assets=(
+  "docs/engineering/development-workflow.md"
+  "docs/engineering/domain-delivery-boundaries.md"
+  "docs/engineering/oop-heuristics.md"
+  "docs/engineering/development-checklist.md"
+  ".opencode/skills/ood-tdd/SKILL.md"
+)
+
+for asset in "${ai_workflow_assets[@]}"; do
+  if [[ ! -f "$asset" ]] || ! cmp -s "$REPO_ROOT/template/ai_workflow/$asset" "$asset"; then
+    echo "Missing or mismatched generated ai_workflow asset: $asset"
+    exit 1
+  fi
+done
+
+for guide in \
+  docs/engineering/development-workflow.md \
+  docs/engineering/domain-delivery-boundaries.md \
+  docs/engineering/oop-heuristics.md \
+  docs/engineering/development-checklist.md
+do
+  if ! grep -Fq "$guide" AGENTS.md; then
+    echo "Generated AGENTS.md does not route agents to $guide"
+    exit 1
+  fi
+done
+
+if ! grep -Fxq 'name: ood-tdd' .opencode/skills/ood-tdd/SKILL.md ||
+   ! grep -Eq '^description: .+' .opencode/skills/ood-tdd/SKILL.md; then
+  echo "Generated ood-tdd skill has invalid required frontmatter"
+  exit 1
+fi
+
+for number in $(seq -f "%02g" 1 60); do
+  if [[ "$(grep -Ec "^- \\*\\*H${number} -" docs/engineering/oop-heuristics.md)" != "1" ]]; then
+    echo "Generated OOP catalog is missing unique ledger heuristic H${number}"
+    exit 1
+  fi
+done
+
+for number in $(seq -f "%02g" 1 7); do
+  if [[ "$(grep -Ec "^- \\*\\*E${number} -" docs/engineering/oop-heuristics.md)" != "1" ]]; then
+    echo "Generated OOP catalog is missing unique episode refinement E${number}"
+    exit 1
+  fi
+done
+
+if grep -RniE '(/home/|~/ai/dojo|mi_viaje|Mi Viaje)' \
+  AGENTS.md docs/engineering .opencode/skills/ood-tdd/SKILL.md; then
+  echo "Generated ai_workflow guidance contains a machine-specific or product-specific reference"
+  exit 1
+fi
+
 if ! grep -q "app/domain" config/application.rb; then
   echo "Missing autoload/eager-load setup for app/domain in config/application.rb"
   exit 1
