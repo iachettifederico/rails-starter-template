@@ -2,6 +2,9 @@
 
 RAILS_STARTER_TEMPLATE_ROOT = File.expand_path(__dir__) unless defined?(RAILS_STARTER_TEMPLATE_ROOT)
 
+# Child Bundler commands must derive their lockfile from the generated app Gemfile.
+ENV.delete("BUNDLE_LOCKFILE")
+
 def rails_starter_template_root
   RAILS_STARTER_TEMPLATE_ROOT
 end

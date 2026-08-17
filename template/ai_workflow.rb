@@ -28,6 +28,7 @@ end
 def install_ai_workflow_assets
   source_root = File.join(rails_starter_template_root, "ai_workflow")
   relative_paths = [
+    "docs/engineering/auditable-development-workflow.md",
     "docs/engineering/development-workflow.md",
     "docs/engineering/domain-delivery-boundaries.md",
     "docs/engineering/oop-heuristics.md",

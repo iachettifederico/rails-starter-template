@@ -19,7 +19,12 @@ fi
 rm -rf "$APP_PATH"
 
 RAILS_EXEC=$(bundle exec ruby -e 'print Gem.bin_path("railties", "rails")')
-BUNDLE_GEMFILE= bundle exec ruby "$RAILS_EXEC" new "$APP_PATH" --database=sqlite3 --skip-bundle --skip-jbuilder
+BUNDLE_GEMFILE= bundle exec ruby "$RAILS_EXEC" new "$APP_PATH" --database=sqlite3 --skip-bundle --skip-jbuilder --skip-rubocop
+
+if grep -Eq "^[[:space:]]*gem[[:space:]]+[\"']rubocop-rails-omakase[\"']" "$APP_PATH/Gemfile"; then
+  echo "Baseline Rails scaffold unexpectedly includes rubocop-rails-omakase"
+  exit 1
+fi
 
 git -C "$APP_PATH" add --all
 git -C "$APP_PATH" commit -m "Initial Rails scaffold" >/dev/null
@@ -43,6 +48,15 @@ features=(
   quality
 )
 
+ai_workflow_assets=(
+  "docs/engineering/auditable-development-workflow.md"
+  "docs/engineering/development-workflow.md"
+  "docs/engineering/domain-delivery-boundaries.md"
+  "docs/engineering/oop-heuristics.md"
+  "docs/engineering/development-checklist.md"
+  ".opencode/skills/ood-tdd/SKILL.md"
+)
+
 for feature in "${features[@]}"; do
   template="$REPO_ROOT/template/$feature.rb"
 
@@ -50,6 +64,21 @@ for feature in "${features[@]}"; do
     cd "$APP_PATH"
     bin/rails app:template LOCATION="$template"
   )
+
+  if [[ "$feature" == "ai_workflow" ]]; then
+    for asset in "${ai_workflow_assets[@]}"; do
+      if [[ ! -f "$APP_PATH/$asset" ]] || ! cmp -s "$REPO_ROOT/template/ai_workflow/$asset" "$APP_PATH/$asset"; then
+        echo "Standalone ai_workflow template did not install $asset"
+        exit 1
+      fi
+    done
+
+    if ! grep -Fq 'auditable-development-workflow.md' "$APP_PATH/AGENTS.md" ||
+       ! grep -Fq 'app/systems` facades are the only entrypoints' "$APP_PATH/AGENTS.md"; then
+      echo "Standalone ai_workflow template did not install auditable policy routing"
+      exit 1
+    fi
+  fi
 
   git -C "$APP_PATH" add --all
   git -C "$APP_PATH" commit -m "Install $feature template" >/dev/null

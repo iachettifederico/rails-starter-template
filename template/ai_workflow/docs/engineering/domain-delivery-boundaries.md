@@ -5,7 +5,7 @@
 - `app/domain`: source of business truth, policy, invariants, and stable contracts.
 - `app/adapters`: infrastructure and persistence implementations used through domain-facing contracts.
 - `app/systems`: application/system coordination across domain capabilities and adapters.
-- Rails delivery (`app/controllers`, `app/views`, `app/helpers`, forms, channels, and jobs as appropriate): translates external protocols into application calls and results back into responses.
+- Rails delivery (`app/controllers`, `app/views`, `app/helpers`, forms, channels, and jobs as appropriate): translates external protocols into system-facade calls and results back into responses.
 
 Dependencies point inward. Domain code must remain framework-agnostic and must not depend on Rails delivery, Active Record, request/session/view primitives, or transport formats.
 
@@ -27,6 +27,7 @@ Dependencies point inward. Domain code must remain framework-agnostic and must n
 ## System Responsibilities
 
 - Coordinate use cases that span domain objects or adapters without absorbing domain policy.
+- Provide the only application behavior entrypoints for Rails, MCP tools, jobs, scripts, and other external interfaces.
 - Place transaction orchestration high enough to cover the complete state-changing operation.
 - Keep read flows side-effect free and make command side effects explicit.
 - Decide retries or recovery where business context exists; keep retries bounded and observable.
@@ -34,13 +35,13 @@ Dependencies point inward. Domain code must remain framework-agnostic and must n
 ## Rails Delivery Responsibilities
 
 - Parse and validate request shape, coerce input, manage sessions, and choose response status/rendering.
-- Map validated input to domain commands/value objects and map domain results to delivery responses.
-- Configure concrete adapters and pass them into application/domain entry points.
+- Map validated input to system-facade calls and map their results to delivery responses.
+- Configure concrete adapters for system facades.
 - Keep templates focused on rendering explicit view data rather than discovering identity or policy.
 
 ## Hard Rules
 
-1. Rails may call domain/system contracts and map their results; domain code cannot call Rails primitives.
+1. Rails, MCP tools, jobs, scripts, and other external interfaces may call system facades only; pure static rendering is an exception. Domain code cannot call Rails primitives.
 2. Active Record records and external IDs do not automatically define domain entities or identity.
 3. Controllers, jobs, models, callbacks, helpers, and templates cannot decide domain-owned outcomes.
 4. Do not infer authentication or authorization policy from session data inside templates.
@@ -58,12 +59,8 @@ Prefer explicit locals and view/context objects over broad helpers. Views render
 
 Before merging, ask:
 
-- Can the domain behavior run without Rails loaded?
+- Can the domain behavior run without Rails loaded, and do external callers enter through a system facade?
 - Did a framework type, transport structure, or database identifier leak inward?
 - Is any business branch implemented only in delivery code?
 - Are transactions, retries, and failure mapping placed where enough context exists?
 - Can callers mutate constrained state without going through its owner?
-
-## Provenance
-
-Adapted into generic project guidance from `domain-delivery-boundaries.md` and the `Diseno a la Gorra` OOD/TDD corpus listed in `oop-heuristics.md`.

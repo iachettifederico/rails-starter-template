@@ -7,6 +7,10 @@ APP_NAME=${2:-"rails_template_sandbox_app"}
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 APP_PATH="$TARGET_PARENT/$APP_NAME"
+LOCKFILE_SNAPSHOT="$(mktemp)"
+
+cp "$REPO_ROOT/Gemfile.lock" "$LOCKFILE_SNAPSHOT"
+trap 'rm -f "$LOCKFILE_SNAPSHOT"' EXIT
 
 if [[ -d "$APP_PATH" ]]; then
   rm -rf "$APP_PATH"
@@ -41,6 +45,7 @@ if [[ "$(grep -Fxc '<!-- rails-starter-template:ai-workflow:start -->' AGENTS.md
 fi
 
 ai_workflow_assets=(
+  "docs/engineering/auditable-development-workflow.md"
   "docs/engineering/development-workflow.md"
   "docs/engineering/domain-delivery-boundaries.md"
   "docs/engineering/oop-heuristics.md"
@@ -56,6 +61,7 @@ for asset in "${ai_workflow_assets[@]}"; do
 done
 
 for guide in \
+  docs/engineering/auditable-development-workflow.md \
   docs/engineering/development-workflow.md \
   docs/engineering/domain-delivery-boundaries.md \
   docs/engineering/oop-heuristics.md \
@@ -66,6 +72,18 @@ do
     exit 1
   fi
 done
+
+if ! grep -Fq 'auditable-development-workflow.md' AGENTS.md ||
+   ! grep -Fq 'app/systems` facades are the only entrypoints' AGENTS.md ||
+   ! grep -Fq 'approval for the domain contract' docs/engineering/auditable-development-workflow.md ||
+   ! grep -Fq 'Exact focused command and its intended failing output' docs/engineering/auditable-development-workflow.md ||
+   ! grep -Fq 'fresh read-only verifier or auditor' docs/engineering/auditable-development-workflow.md ||
+   ! grep -Eq 'bytes.*paths.*modes' docs/engineering/auditable-development-workflow.md ||
+   ! grep -Fq 'external interfaces may call system facades only' docs/engineering/domain-delivery-boundaries.md ||
+   ! grep -Fq 'exact focused RED failure and GREEN rerun evidence' .opencode/skills/ood-tdd/SKILL.md; then
+  echo "Generated ai_workflow guidance is missing a core auditable-development policy"
+  exit 1
+fi
 
 if ! grep -Fxq 'name: ood-tdd' .opencode/skills/ood-tdd/SKILL.md ||
    ! grep -Eq '^description: .+' .opencode/skills/ood-tdd/SKILL.md; then
@@ -425,3 +443,8 @@ bundle exec ruby "$RAILS_EXEC" zeitwerk:check
 ./bin/rubocop
 ./bin/rspec
 bin/ci
+
+if ! cmp -s "$LOCKFILE_SNAPSHOT" "$REPO_ROOT/Gemfile.lock"; then
+  echo "Template repository Gemfile.lock changed during sandbox verification"
+  exit 1
+fi

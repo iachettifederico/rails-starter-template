@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add auditable-development workflow guidance to generated apps, including domain-contract gates, behavior evidence ledgers, system-only external entrypoints, fresh review, and Git reconciliation.
 - Add a composable `ai_workflow` feature that generates a human-first development workflow, domain/delivery boundaries, a development checklist, and the complete `Diseno a la Gorra` OOP/OOD/TDD heuristic ledger with source provenance.
 - Add a concise managed policy block to generated root `AGENTS.md` while preserving unrelated existing instructions.
 - Add an auto-discovered `.opencode/skills/ood-tdd/SKILL.md` router without machine-local Dojo, Graphify, or configuration dependencies.

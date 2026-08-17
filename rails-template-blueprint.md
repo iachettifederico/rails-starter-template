@@ -28,7 +28,7 @@ Use this file as the controlling implementation plan for the template repo.
 - Clean separation of concerns:
   - `app/domain`: pure business policy and orchestration contracts.
   - `app/adapters`: infrastructure and persistence adapters.
-  - Rails delivery: request parsing, session wiring, rendering, routes, jobs, mailer, views.
+- Rails delivery: request parsing, session wiring, rendering, routes, jobs, mailer, views; all application behavior enters through `app/systems` facades.
 - OOP/TDD with explicit collaborators, command objects, and result objects.
 - Hotwire-first interactions via Turbo + Stimulus + Importmap + Tailwind and auto reload in development.
 - Generated baseline now self-heals missing importmap/turbo/stimulus scaffold files (`config/importmap.rb`, `app/javascript/application.js`, `javascript_importmap_tags`) before verification.
@@ -211,7 +211,8 @@ Use this file as the controlling implementation plan for the template repo.
 - Scaffold future shell contract outputs (no native app builds in v1).
 
 ### 7) Workflow + tool stack
-- Generate a concise managed `AGENTS.md` policy plus detailed engineering workflow, boundary, checklist, and complete OOP/OOD/TDD heuristic documents.
+- Generate a concise managed `AGENTS.md` policy plus detailed auditable-development, workflow, boundary, checklist, and complete OOP/OOD/TDD heuristic documents.
+- Require approved scope and domain contracts, per-behavior RED/GREEN/refactor/rerun evidence, fresh review, and Git worktree/index reconciliation before closure.
 - Generate an auto-discovered OpenCode `ood-tdd` routing skill without local filesystem paths or runtime knowledge-base dependencies.
 - Preserve unrelated `AGENTS.md` content when applying the workflow feature to an existing repository.
 - Include wrapper checks and startup scripts for repeatable milestones.
@@ -257,6 +258,7 @@ Use this file as the controlling implementation plan for the template repo.
 - `.envrc` is committed, uses the generated `.ruby-version`, and contains no user-specific absolute path.
 - No references to Mi Viaje-specific entities or absolute paths.
 - Root agent policy, engineering guidance, and the OpenCode OOD/TDD skill are present and self-contained.
+- Auditable workflow guidance requires system-only external entrypoints and evidence-led TDD without machine-local dependencies.
 - No plaintext password handling in template defaults.
 
 ## Suggested next execution sequence
