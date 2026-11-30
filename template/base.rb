@@ -123,7 +123,7 @@ else
   add_gem_unless_declared "ruby-lsp", "group: :development"
 end
 
-run "BUNDLE_GEMFILE= bundle install --quiet"
+bundle_install_generated_app
 
 write_development_hosts
 

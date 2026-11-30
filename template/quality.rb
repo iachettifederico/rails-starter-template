@@ -50,5 +50,5 @@ ensure_executable "bin/bundler-audit"
 ensure_executable "bin/brakeman"
 ensure_executable "bin/ci"
 
-run "BUNDLE_GEMFILE= bundle install --quiet"
+bundle_install_generated_app
 schedule_rubocop_autocorrect

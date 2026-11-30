@@ -28,7 +28,7 @@ def install_tailwind_stack
 end
 
 add_gem_unless_declared "tailwindcss-rails"
-run "BUNDLE_GEMFILE= bundle install --quiet"
+bundle_install_generated_app
 
 install_tailwind_stack
 schedule_rubocop_autocorrect

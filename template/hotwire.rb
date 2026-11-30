@@ -57,7 +57,7 @@ add_gem_unless_declared "stimulus-rails"
 add_gem_unless_declared "turbo-rails"
 ensure_hotwire_livereload_autoload
 
-run "BUNDLE_GEMFILE= bundle install --quiet"
+bundle_install_generated_app
 
 install_importmap_stack
 configure_hotwire_layout

@@ -12,6 +12,6 @@ add_gem_unless_declared "solid_cable"
 add_gem_unless_declared "solid_cache"
 add_gem_unless_declared "solid_queue"
 
-run "BUNDLE_GEMFILE= bundle install --quiet"
+bundle_install_generated_app
 install_solid_components
 schedule_rubocop_autocorrect

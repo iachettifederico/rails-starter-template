@@ -4,7 +4,7 @@ apply File.join(__dir__, "support.rb") unless defined?(RAILS_STARTER_TEMPLATE_RO
 
 add_gem_unless_declared "reactionview", "group: %i[development test]"
 
-run "BUNDLE_GEMFILE= bundle install --quiet"
+bundle_install_generated_app
 
 replace_or_copy(
   "config/initializers/reactionview.rb",

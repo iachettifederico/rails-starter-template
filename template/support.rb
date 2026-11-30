@@ -5,6 +5,13 @@ RAILS_STARTER_TEMPLATE_ROOT = File.expand_path(__dir__) unless defined?(RAILS_ST
 # Child Bundler commands must derive their lockfile from the generated app Gemfile.
 ENV.delete("BUNDLE_LOCKFILE")
 
+# The generator runs under `bundle exec`, so its RUBYOPT (-rbundler/setup) would make the
+# child `bundle install` resolve the generated Gemfile before installing anything.
+def bundle_install_generated_app
+  install = -> { run "BUNDLE_GEMFILE= bundle install --quiet" }
+  defined?(Bundler) ? Bundler.with_unbundled_env(&install) : install.call
+end
+
 def rails_starter_template_root
   RAILS_STARTER_TEMPLATE_ROOT
 end
