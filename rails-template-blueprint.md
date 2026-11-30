@@ -236,7 +236,7 @@ Use this file as the controlling implementation plan for the template repo.
 - Add mandatory tooling (RSpec + quality + security + developer tooling wrappers).
 - Add `awesome_print`, quality/security tooling, and the committed RSpec baseline (`.rspec`, spec helpers, `bin/rspec`).
 - Add default `config.hosts << "lvh.me"` in development for local subdomain testing.
-- Add a committed direnv configuration that selects the generated app's Ruby shell from the team's Nix flake.
+- Add committed devenv configuration (Ruby from `.ruby-version` via nixpkgs-ruby) and an `.envrc` that makes direnv load it.
 - Integrate Hotwire/importmap, Tailwind, and development-time ReActionView validation.
 - Add quality + smoke docs/checklist and `bin/ci` wrapper generation.
 - Add OpenCode docs/commands with no absolute path assumptions.
@@ -255,7 +255,7 @@ Use this file as the controlling implementation plan for the template repo.
 - Baseline docs and generated app checklist present.
 - `config/ci.rb` routes the test step through `bin/rspec`.
 - Development host whitelist includes `lvh.me` for local testing.
-- `.envrc` is committed, uses the generated `.ruby-version`, and contains no user-specific absolute path.
+- `.envrc`, `devenv.nix`, and `devenv.yaml` are committed, devenv uses the generated `.ruby-version`, none contains a user-specific absolute path, and devenv state (`.devenv*`, `devenv.local.*`) is ignored.
 - No references to Mi Viaje-specific entities or absolute paths.
 - Root agent policy, engineering guidance, and the OpenCode OOD/TDD skill are present and self-contained.
 - Auditable workflow guidance requires system-only external entrypoints and evidence-led TDD without machine-local dependencies.

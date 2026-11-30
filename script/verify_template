@@ -156,6 +156,29 @@ if ! grep -Fxq '/.direnv/' .gitignore; then
   exit 1
 fi
 
+for devenv_file in devenv.nix devenv.yaml; do
+  if [[ ! -f "$devenv_file" ]] || ! cmp -s "$REPO_ROOT/template/direnv/$devenv_file" "$devenv_file"; then
+    echo "Missing or mismatched generated $devenv_file from template"
+    exit 1
+  fi
+done
+
+for devenv_ignore in '/.devenv*' '/devenv.local.nix' '/devenv.local.yaml'; do
+  if ! grep -Fxq "$devenv_ignore" .gitignore; then
+    echo "Generated .gitignore does not ignore $devenv_ignore"
+    exit 1
+  fi
+done
+
+for devenv_file in devenv.nix devenv.yaml; do
+  ignore_status=0
+  git check-ignore -q "$devenv_file" || ignore_status=$?
+  if [[ "$ignore_status" -ne 1 ]]; then
+    echo "Generated .gitignore ignores shared $devenv_file (git check-ignore exit $ignore_status)"
+    exit 1
+  fi
+done
+
 if grep -Fq '/home/fedex' .envrc; then
   echo "Generated .envrc contains a machine-specific absolute path"
   exit 1

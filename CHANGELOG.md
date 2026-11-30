@@ -4,6 +4,7 @@
 
 - Upgrade the generator and generated apps to Ruby 4.0.10 and Rails 8.1.4.1.
 - Stop adding `ruby-vips` (libvips bindings) to the generated Gemfile.
+- Generate `devenv.nix` and `devenv.yaml` so devenv builds each app's environment (Ruby pinned by `.ruby-version`) and direnv loads it; ignore devenv state.
 - Run feature-template `bundle install` outside the generator's Bundler environment so generation works with an empty gem home.
 - Add auditable-development workflow guidance to generated apps, including domain-contract gates, behavior evidence ledgers, system-only external entrypoints, fresh review, and Git reconciliation.
 - Add a composable `ai_workflow` feature that generates a human-first development workflow, domain/delivery boundaries, a development checklist, and the complete `Diseno a la Gorra` OOP/OOD/TDD heuristic ledger with source provenance.
