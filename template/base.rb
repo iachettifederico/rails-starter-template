@@ -37,7 +37,6 @@ def write_normalized_gemfile(database_gem)
     "thruster"           => "require: false",
     "turbo-rails"        => nil,
     "tzinfo-data"        => "platforms: %i[windows jruby]",
-    "ruby-vips"          => nil,
   }
   development_test_gems = {
     "brakeman"       => "require: false",

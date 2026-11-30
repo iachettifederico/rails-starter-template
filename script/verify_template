@@ -305,13 +305,8 @@ if ! grep -q 'hotwire-livereload' Gemfile; then
   exit 1
 fi
 
-if ! grep -Eq '^\s*gem[[:space:]]+["\'']ruby-vips["\'']' Gemfile; then
-  echo "Missing ruby-vips in generated Gemfile"
-  exit 1
-fi
-
-if grep -Eq '^\s*gem[[:space:]]+["\'']ruby-vips["\''][[:space:]]*,' Gemfile; then
-  echo "Generated ruby-vips should not be version-constrained"
+if grep -Eq '^\s*gem[[:space:]]+["\'']ruby-vips["\'']' Gemfile; then
+  echo "Generated Gemfile should not declare ruby-vips"
   exit 1
 fi
 
